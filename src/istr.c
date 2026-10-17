@@ -33,10 +33,15 @@ int main(int argc, char** argv) {
 
 	int userMode = parseMode(argv[1]);
 	switch(userMode) {
+		// no mode valid mode was returned
 		case MODE_ERROR:	printf("error\n");
 							break;
+
+		// show all issues in the current repo.
 		case MODE_SHOW:		printf("show all issues\n");
 							break;
+
+		// initialize a tracker
 		case MODE_INIT:		
 			// the repos must be tracker free.
 			if(!g_NoFile) {
@@ -53,7 +58,19 @@ int main(int argc, char** argv) {
 			printf("Tracker file created.\n");
 			printf("Use 'istr add' to add an issue to the tracker.\n");
 			break;
-	}		
+
+		// add a new issue to the tracker.
+		case MODE_ADD:
+			// the repo must contain a tracker file
+			if(g_NoFile) {
+				printf("A tracker must be initialized.\n");
+				printf("Use 'istr init' to create a tracker file.\n");
+				return 1;
+			}
+			printf("Create an issue");
+			break;
+
+	}			
 
     return 0;
 }
