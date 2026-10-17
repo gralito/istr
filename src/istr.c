@@ -1,13 +1,16 @@
 #include "../include/file.h"		// processLocalIssueFileName, trackerFileExists
 #include "../include/parser.h"		// parseMode
+#include "../include/issue.h"		// createIssue
 
 #include <stdio.h>          		// printf
+#include <stdlib.h>					// malloc, free
 
+// to move in another file
+#define MAX_SIZE_LINE	256
 
 // global variables
-// g_NoFile set to 0 if a tracker file is already 
-// present when the command is launched.
-int g_NoFile;
+int g_NoFile;		// set to 0 if a tracker file exists in current directory.
+int g_LineCount;	// number of entries in tracker file.
 
 
 int main(int argc, char** argv) {
@@ -30,13 +33,21 @@ int main(int argc, char** argv) {
     // check if there is a tracker file in the current directory
 	// and set global variable according to the result.
 	g_NoFile = (!trackerFileExists(fullPath));
+	// if a tracker file exists, store number of lines in a global.
+	if(!g_NoFile) g_LineCount = countLinesInFile(fullPath);
+	printf("Count : %d", g_LineCount);
 
 	int userMode = parseMode(argv[1]);
 	switch(userMode) {
+		// no mode valid mode was returned
 		case MODE_ERROR:	printf("error\n");
 							break;
+
+		// show all issues in the current repo.
 		case MODE_SHOW:		printf("show all issues\n");
 							break;
+
+		// initialize a tracker
 		case MODE_INIT:		
 			// the repos must be tracker free.
 			if(!g_NoFile) {
@@ -53,7 +64,46 @@ int main(int argc, char** argv) {
 			printf("Tracker file created.\n");
 			printf("Use 'istr add' to add an issue to the tracker.\n");
 			break;
-	}		
+
+		// add a new issue to the tracker.
+		case MODE_ADD:
+			// the repo must contain a tracker file
+			if(g_NoFile) {
+				printf("A tracker must be initialized.\n");
+				printf("Use 'istr init' to create a tracker file.\n");
+				return 1;
+			}
+			printf("Create an issue.\n");
+			
+			// check if a second argument (issue content) was provided
+			if(!argv[2]) {
+				printf("You must provide a content.\n");
+				printf("Format is 'istr add \"<issue content>\".");
+				return 1;
+			}
+			
+			Issue newIssue = {0};
+			if(!createIssue(argv[2], &newIssue)) {
+				printf("Could not create issue");
+				return 1;
+			}
+
+			// process issue into a string
+			char line[256];
+			if(!issueToLine(newIssue, &line[0], sizeof(line))) {
+				printf("Could not build line.\n");
+				return 1;
+			}
+			
+			// add the processed line to the tracker
+			if(!addLineToFile(fullPath, line)) {
+				printf("Could not add issue to tracker file.\n");
+				return 1;
+			}
+			printf("New issue successfully added to tracker.\n");
+			displayIssue(newIssue, 0);
+			break;
+	}			
 
     return 0;
 }
