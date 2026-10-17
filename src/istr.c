@@ -1,6 +1,13 @@
-#include "../include/file.h"		// processLocalIssueFileName
+#include "../include/file.h"		// processLocalIssueFileName, trackerFileExists
+#include "../include/parser.h"		// parseMode
 
 #include <stdio.h>          		// printf
+
+
+// global variables
+// g_NoFile set to 0 if a tracker file is already 
+// present when the command is launched.
+int g_NoFile;
 
 
 int main(int argc, char** argv) {
@@ -22,10 +29,18 @@ int main(int argc, char** argv) {
 	printf("full path : %s\n", fullPath);
 
     // check if there is a tracker file in the current directory
-	if(!trackerFileExists(fullPath)) {
-		printf("Issue file does not exist.\n");
-		return 1;
-	}
+	// and set global variable according to the result.
+	g_NoFile = (!trackerFileExists(fullPath));
+
+	int userMode = parseMode(argv[1]);
+	switch(userMode) {
+		case MODE_ERROR:	printf("error\n");
+							break;
+		case MODE_SHOW:		printf("show all issues\n");
+							break;
+		case MODE_CREATE:	printf("create a tracker\n");
+							break;
+	}		
 
     return 0;
 }
