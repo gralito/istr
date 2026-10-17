@@ -26,7 +26,6 @@ int main(int argc, char** argv) {
 		printf("Could not process tracker file name.\n");
 		return 1;
 	}
-	printf("full path : %s\n", fullPath);
 
     // check if there is a tracker file in the current directory
 	// and set global variable according to the result.
@@ -38,8 +37,22 @@ int main(int argc, char** argv) {
 							break;
 		case MODE_SHOW:		printf("show all issues\n");
 							break;
-		case MODE_CREATE:	printf("create a tracker\n");
-							break;
+		case MODE_INIT:		
+			// the repos must be tracker free.
+			if(!g_NoFile) {
+				printf("The directory already has a tracker.\n");
+				return 1;
+			}
+
+			// create a tracker file
+			if(!createTrackerFile(fullPath)) {
+				printf("Could not create tracker file.\n");
+				return 1;
+			}
+
+			printf("Tracker file created.\n");
+			printf("Use 'istr add' to add an issue to the tracker.\n");
+			break;
 	}		
 
     return 0;
