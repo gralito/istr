@@ -1,9 +1,9 @@
 #ifndef __FILE_C__
 
-#define __FILE_C__
+	#define __FILE_C__
 
-bool processTrackerFileName(char** fullPathOut);
-bool trackerFileExists(char* path);
+	bool processTrackerFileName(char** fullPathOut);
+	bool trackerFileExists(char* path);
 
 #endif	// __FILE_C__
 
