@@ -5,6 +5,7 @@
 	bool processTrackerFileName(char** fullPathOut);
 	bool trackerFileExists(char* path);
 	bool createTrackerFile(char* path);
+	bool addLineToFile(char* path, char* line);
 
 #endif	// __FILE_C__
 

@@ -1,8 +1,12 @@
 #include "../include/file.h"		// processLocalIssueFileName, trackerFileExists
 #include "../include/parser.h"		// parseMode
+#include "../include/issue.h"		// createIssue
 
 #include <stdio.h>          		// printf
+#include <stdlib.h>					// malloc, free
 
+// to move in another file
+#define MAX_SIZE_LINE	256
 
 // global variables
 // g_NoFile set to 0 if a tracker file is already 
@@ -67,9 +71,36 @@ int main(int argc, char** argv) {
 				printf("Use 'istr init' to create a tracker file.\n");
 				return 1;
 			}
-			printf("Create an issue");
-			break;
+			printf("Create an issue.\n");
+			
+			// check if a second argument (issue content) was provided
+			if(!argv[2]) {
+				printf("You must provide a content.\n");
+				printf("Format is 'istr add \"<issue content>\".");
+				return 1;
+			}
+			
+			Issue newIssue = {0};
+			if(!createIssue(argv[2], &newIssue)) {
+				printf("Could not create issue");
+				return 1;
+			}
 
+			// process issue into a string
+			char line[256];
+			if(!issueToLine(newIssue, &line[0], sizeof(line))) {
+				printf("Could not build line.\n");
+				return 1;
+			}
+			
+			// add the processed line to the tracker
+			if(!addLineToFile(fullPath, line)) {
+				printf("Could not add issue to tracker file.\n");
+				return 1;
+			}
+			printf("New issue successfully added to tracker.\n");
+			displayIssue(newIssue, 0);
+			break;
 	}			
 
     return 0;

@@ -32,3 +32,15 @@ bool createTrackerFile(char* path) {
 	fclose(trackerFile);
 	return true;
 }
+
+bool addLineToFile(char* path, char* line) {
+
+	FILE* file = fopen(path, "a");
+	if(!file) return false;
+	
+	if(fputs(line, file) == EOF) {
+		fclose(file);
+		return false;
+	}
+	return true;
+}
