@@ -25,6 +25,7 @@
 	} Issue;
 	
 	bool createIssue(char* userInput, Issue* dataOut);
+	bool manageIssue(char* flag, char* value, int index);
 	bool issueToLine(Issue issue, char* dataOut, size_t size);
 	void displayIssue(Issue issue, int line);
 	

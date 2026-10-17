@@ -4,6 +4,7 @@
 #include <string.h>			// strcat
 #include <unistd.h>			// getcwd
 
+#define MAX_SIZE_LINE		256
 
 bool processTrackerFileName(char** fullPathOut) {
 	// tracker file is an hidden file in the repository
@@ -44,3 +45,15 @@ bool addLineToFile(char* path, char* line) {
 	}
 	return true;
 }
+
+int countLinesInFile(char* path) {
+	FILE* file = fopen(path, "r");
+	if(!file) return false;
+	int counter = 0;
+	char buffer[MAX_SIZE_LINE];
+
+	while(fgets(buffer, sizeof(buffer), file) != NULL)
+		counter += 1;
+	return counter;
+}
+

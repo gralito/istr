@@ -27,6 +27,12 @@ bool createIssue(char* userInput, Issue* dataOut) {
 	return true;
 }
 
+bool manageIssue(char* flag, char* value, int index) {
+	
+
+	return true;
+}
+
 bool issueToLine(Issue issue, char* dataOut, size_t size) {
 	int count = snprintf(dataOut, size, "%d %d %s %s\n", issue.status, issue.priority, issue.tag, issue.content);
 	if(count == -1)		return false;

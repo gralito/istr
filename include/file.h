@@ -6,6 +6,7 @@
 	bool trackerFileExists(char* path);
 	bool createTrackerFile(char* path);
 	bool addLineToFile(char* path, char* line);
+	int countLinesInFile(char* path);
 
 #endif	// __FILE_C__
 

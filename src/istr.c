@@ -9,9 +9,8 @@
 #define MAX_SIZE_LINE	256
 
 // global variables
-// g_NoFile set to 0 if a tracker file is already 
-// present when the command is launched.
-int g_NoFile;
+int g_NoFile;		// set to 0 if a tracker file exists in current directory.
+int g_LineCount;	// number of entries in tracker file.
 
 
 int main(int argc, char** argv) {
@@ -34,6 +33,9 @@ int main(int argc, char** argv) {
     // check if there is a tracker file in the current directory
 	// and set global variable according to the result.
 	g_NoFile = (!trackerFileExists(fullPath));
+	// if a tracker file exists, store number of lines in a global.
+	if(!g_NoFile) g_LineCount = countLinesInFile(fullPath);
+	printf("Count : %d", g_LineCount);
 
 	int userMode = parseMode(argv[1]);
 	switch(userMode) {
