@@ -20,9 +20,15 @@ bool processTrackerFileName(char** fullPathOut) {
 bool trackerFileExists(char* path) {
 
 	FILE* istrFile = fopen(path, "r");
-	
 	if(!istrFile) return false;
-	
 	fclose(istrFile);
+	return true;
+}
+
+bool createTrackerFile(char* path) {
+
+	FILE* trackerFile = fopen(path, "w");
+	if(!trackerFile) return false;
+	fclose(trackerFile);
 	return true;
 }
