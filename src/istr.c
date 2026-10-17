@@ -1,6 +1,6 @@
-#include <stdio.h>          // printf
-#include <unistd.h>			// getcwd
-#include <string.h>         // strrchr
+#include "../include/file.h"		// processLocalIssueFileName
+
+#include <stdio.h>          		// printf
 
 
 int main(int argc, char** argv) {
@@ -10,25 +10,22 @@ int main(int argc, char** argv) {
     if(argc < 2) {
         printf("Command requires at least one argument.\n");
         printf("See 'istr help' for further information.\n");
-        return 0;
+        return 1;
     }
 
-    // process working directory and .tsk filename
-	char* workingDirectory = getcwd(NULL, 0);
-	if(workingDirectory == NULL) {
-		printf("Could not get working directory.\n");
-		return -2;		// -2	: file error
+	// process expected tracker file name
+	char* fullPath;
+	if(!processTrackerFileName(&fullPath)) {
+		printf("Could not process tracker file name.\n");
+		return 1;
 	}
-	char* dirName = strrchr(workingDirectory, '/');
-	dirName = dirName ? dirName + 1 : workingDirectory;
-	printf("name : %s\n", dirName);
+	printf("full path : %s\n", fullPath);
 
-    // tracker file -> .<repo_name>_istr
-    
     // check if there is a tracker file in the current directory
-
-
-
+	if(!trackerFileExists(fullPath)) {
+		printf("Issue file does not exist.\n");
+		return 1;
+	}
 
     return 0;
 }
