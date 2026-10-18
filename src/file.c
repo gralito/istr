@@ -43,6 +43,8 @@ bool addLineToFile(char* path, char* line) {
 		fclose(file);
 		return false;
 	}
+
+	fclose(file);
 	return true;
 }
 

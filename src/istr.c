@@ -33,9 +33,7 @@ int main(int argc, char** argv) {
     // check if there is a tracker file in the current directory
 	// and set global variable according to the result.
 	g_NoFile = (!trackerFileExists(fullPath));
-	// if a tracker file exists, store number of lines in a global.
-	if(!g_NoFile) g_LineCount = countLinesInFile(fullPath);
-	printf("Count : %d", g_LineCount);
+	g_LineCount = countLinesInFile(fullPath);
 
 	int userMode = parseMode(argv[1]);
 	switch(userMode) {
@@ -44,8 +42,14 @@ int main(int argc, char** argv) {
 							break;
 
 		// show all issues in the current repo.
-		case MODE_SHOW:		printf("show all issues\n");
-							break;
+		case MODE_SHOW:		
+			if(g_NoFile) {
+				printf("A tracker must be initialized.\n");
+				printf("Use 'istr init' to create a tracker file.\n");
+				return 1;
+			}
+			showIssues(fullPath, g_LineCount);
+			break;
 
 		// initialize a tracker
 		case MODE_INIT:		
@@ -89,6 +93,7 @@ int main(int argc, char** argv) {
 			}
 
 			// process issue into a string
+			// hardcoded
 			char line[256];
 			if(!issueToLine(newIssue, &line[0], sizeof(line))) {
 				printf("Could not build line.\n");
@@ -102,6 +107,8 @@ int main(int argc, char** argv) {
 			}
 			printf("New issue successfully added to tracker.\n");
 			displayIssue(newIssue, 0);
+			g_LineCount += 1;
+			showIssues(fullPath, g_LineCount);
 			break;
 	}			
 
