@@ -2,6 +2,7 @@
 #include "../include/ansi_colors.h"
 
 #include <stdio.h>
+#include <stdlib.h>
 #include <time.h>
 #include <string.h>
 
@@ -34,14 +35,47 @@ bool manageIssue(char* flag, char* value, int index) {
 }
 
 bool issueToLine(Issue issue, char* dataOut, size_t size) {
-	int count = snprintf(dataOut, size, "%d %d %s %s\n", issue.status, issue.priority, issue.tag, issue.content);
+	int count = snprintf(dataOut, size, "%d %d (%s) %s\n", issue.status, issue.priority, issue.tag, issue.content);
 	if(count == -1)		return false;
-	if(count >= size)	printf("Warning : content is too long, will be truncated");
+	if(count >= size)	printf("Warning : content is too long, will be truncated.\n");
+	return true;
+}
+
+bool lineToIssue(char* line, Issue* dataOut) {
+
+	// process issue status
+	dataOut->status = line[0];
+
+	// process issue priority
+	dataOut->priority = line[2] - '0';
+
+	// process issue tag
+	line += 5;
+	char* tag;	
+	int i = 0;
+
+	while(1) {
+		if(line[i] == ')') break;
+		tag[i] = line[i];
+		i += 1;
+	}
+	tag[i] = '\0';
+	dataOut->tag = tag;
+	
+	// process issue content
+	line += i + 2;					// jump over ") ".
+	char content[strlen(line)];
+	
+	strncpy(content, line, strlen(line));
+	content[strlen(line)] = '\0';
+	
+	dataOut->content = content;
+
 	return true;
 }
 
 void displayIssue(Issue issue, int line) {
-    char* state = (issue.status == STATUS_OPEN) ? RED " OPEN " : GRN "CLOSED";
+    char* state = issue.status ? RED " OPEN " : GRN "CLOSED";
 	char priority[24];
 	
 	// get priority string
@@ -56,7 +90,7 @@ void displayIssue(Issue issue, int line) {
 	}
 	
 	if(line > 0)
-	    printf("[%s" CRESET "] %16s " CRESET " (%s) %s\n", state, priority, issue.tag, issue.content);
+	    printf("% 3d [%s" CRESET "] %16s " CRESET " (%s) %s\n",line, state, priority, issue.tag, issue.content);
 	else {
 		printf("\tStatus : %s" CRESET "\n", state);
 		printf("\tPriority : %s" CRESET "\n", priority);
@@ -64,3 +98,34 @@ void displayIssue(Issue issue, int line) {
 		printf("Content : %s\n", issue.content);
 	}
 }
+
+char* readOneLine(FILE* file, char* buffer) {
+	
+	if(fgets(buffer, MAX_SIZE_LINE * sizeof(*buffer), file)) {
+		buffer[strlen(buffer) - 1] = '\0';
+		return buffer;
+	}
+	return "\0";
+}
+
+bool showIssues(char* path, int count) {
+	int lineCount = 0;
+	FILE* file = fopen(path, "r");
+	if(!file) return false;
+
+	while(1) {
+		char issueLine[MAX_SIZE_LINE];
+		Issue tempIssue = {0};
+		strncpy(issueLine, readOneLine(file, issueLine), sizeof(issueLine));
+		if(strcmp(issueLine, "\n")) {
+			lineCount += 1;
+			lineToIssue(issueLine, &tempIssue);
+			displayIssue(tempIssue, lineCount);
+		}
+		if(lineCount == count) break;
+	}
+
+	return true;
+}
+
+
