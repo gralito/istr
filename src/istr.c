@@ -8,9 +8,13 @@
 // to move in another file
 #define MAX_SIZE_LINE	256
 
+// default values
+#define DEFAULT_TAG			"none\0"
+#define DEFAULT_PRIORITY	0		// priority : LOW
+
 // global variables
-int g_NoFile;		// set to 0 if a tracker file exists in current directory.
-int g_LineCount;	// number of entries in tracker file.
+int g_NoFile;			// set to 0 if a tracker file exists in current directory.
+int g_LineCount;		// number of entries in tracker file.
 
 
 int main(int argc, char** argv) {
@@ -86,8 +90,37 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 			
+			// set default values
+			int priority = DEFAULT_PRIORITY;
+			char tag[16] = DEFAULT_TAG;
+
+			// process optional args
+			// -p priority 	(L/M/H)
+			// -t tag		"<tag>"
+			// parse optional flags -> flag + value
+			if(argc > 3) {		// means a flag and a value
+				if(argv[3][0] != '-') {
+					printf("%s is not a valid flag.\n", argv[3]);
+					return 1;
+				}
+				if(!parseOptionalArgs(argv[3][1], argv[4], &priority, &tag[0])) {
+					printf("Could not parse optional argument.\n");
+					return 1;
+				}
+			}
+
+			if(argc > 5) {		// means a second pair flag/value
+				if(argv[5][0] != '-') {
+					printf("%s is not a valid flag.\n", argv[5]);
+					return 1;
+				}
+				if(!parseOptionalArgs(argv[5][1], argv[6], &priority, &tag[0])) {
+					printf("Could not parse optional argument.\n");
+					return 1;
+				}
+			}
 			Issue newIssue = {0};
-			if(!createIssue(argv[2], &newIssue)) {
+			if(!createIssue(argv[2], priority, tag, &newIssue)) {
 				printf("Could not create issue");
 				return 1;
 			}

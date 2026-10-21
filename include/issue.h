@@ -14,6 +14,7 @@
 	#define STATUS_CLOSED		0
 	#define STATUS_OPEN			1
 
+
 	#define MAX_SIZE_LINE		256
 
 
@@ -25,7 +26,7 @@
 		char* tag;
 	} Issue;
 	
-	bool createIssue(char* userInput, Issue* dataOut);
+	bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut);
 	bool manageIssue(char* flag, char* value, int index);
 	bool issueToLine(Issue issue, char* dataOut, size_t size);
 	void displayIssue(Issue issue, int line);

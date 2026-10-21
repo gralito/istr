@@ -7,7 +7,7 @@
 #include <string.h>
 
 
-bool createIssue(char* userInput, Issue* dataOut) {
+bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut) {
 	
 	// process id -> <date-time> ? <timestamp> ?
 	// time_t timestamp = time(NULL);
@@ -20,10 +20,10 @@ bool createIssue(char* userInput, Issue* dataOut) {
 	dataOut->content = userInput;
 
 	// process priority (default value)
-	dataOut->priority = PRIORITY_LOW;
+	dataOut->priority = priority;
 	
-	// process tag (prompt user)
-	dataOut->tag = "no-tag";
+	// process tag
+	dataOut->tag = tag;
 
 	return true;
 }
@@ -51,6 +51,7 @@ bool lineToIssue(char* line, Issue* dataOut) {
 
 	// process issue tag
 	line += 5;
+	
 	char* tag;	
 	int i = 0;
 

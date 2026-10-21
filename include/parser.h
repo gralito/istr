@@ -8,5 +8,6 @@
 	#define MODE_ADD		3
 
 	int parseMode(char* userInput);
+	bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut);
 
 #endif	// __PARSER_H__

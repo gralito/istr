@@ -1,6 +1,10 @@
 #include "../include/parser.h"
 
+#include <stdio.h>
 #include <string.h>
+
+// move to another file
+#define MAX_SIZE_TAG	16
 
 
 int parseMode(char* userInput) {
@@ -12,3 +16,19 @@ int parseMode(char* userInput) {
 	else if	(!strcmp(userInput, "add")) return MODE_ADD;
 	else	return MODE_ERROR;
 }
+
+bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut) {
+	if(flag == 't') {
+		strncpy(tagOut, userInput, MAX_SIZE_TAG);	
+		printf("ok tag");
+	}
+	else if(flag == 'p') {
+		printf("userInput : %s\n", userInput);
+		if(!strcmp(userInput, "low"))			*priorityOut = 0;
+		else if(!strcmp(userInput, "medium"))	*priorityOut = 1;
+		else if(!strcmp(userInput, "high"))		*priorityOut = 2;
+	}
+	printf("parse ok");
+	return true;
+}
+
