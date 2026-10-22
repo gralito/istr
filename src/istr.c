@@ -164,7 +164,25 @@ int main(int argc, char** argv) {
 			// istr manage <issueId> -<c/p/t> <newValue>
 			printf("mode manage");
 
+			long issueId = atol(argv[2]);
+			if(!issueId) {
+				printf("Issue Id must be an integer.\n");
+				return 1;
+			}
+			printf("issue id : %ld\n", issueId);
 
+			// test if the issue id is valid
+			if(issueId > g_LineCount) {
+				printf("Issue #%ld does not exist.\n", issueId);
+				return 1;
+			}
+			
+			// parse flag
+			
+			// parse new value
+
+			// modify issue
+			//
 			break;
 
 		case MODE_ARCHIVE:
@@ -173,6 +191,7 @@ int main(int argc, char** argv) {
 			// 2 options : 	istr archive			=> archive all
 			// 				istr archive <issueId>	=> archive a single issue
 			printf("Mode archive");
+
 			break;
 	}			
 
