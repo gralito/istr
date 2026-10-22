@@ -16,6 +16,7 @@ int parseMode(char* userInput) {
 	else if	(!strcmp(userInput, "add")) 	return MODE_ADD;
 	else if (!strcmp(userInput, "close")) 	return MODE_CLOSE;
 	else if (!strcmp(userInput, "archive"))	return MODE_ARCHIVE;
+	else if (!strcmp(userInput, "manage")) 	return MODE_MANAGE;
 	else	return MODE_ERROR;
 }
 

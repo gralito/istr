@@ -68,7 +68,7 @@ int main(int argc, char** argv) {
 
 			printf("Tracker file created.\n");
 			printf("Use 'istr add' to add an issue to the tracker.\n");
-			printf("To remove tracker, delete the .istr file.\n");
+			printf("To remove tracker, enter 'istr clean'\n");
 			break;
 
 		// add a new issue to the tracker.
@@ -157,6 +157,14 @@ int main(int argc, char** argv) {
 
 			printf("Issue closed.\n");
 			// get line in file at position issueNumber
+			break;
+
+		case MODE_MANAGE:
+			// change a field of the issue
+			// istr manage <issueId> -<c/p/t> <newValue>
+			printf("mode manage");
+
+
 			break;
 
 		case MODE_ARCHIVE:

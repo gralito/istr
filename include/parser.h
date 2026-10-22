@@ -8,6 +8,7 @@
 	#define MODE_ADD		3
 	#define MODE_CLOSE		4
 	#define MODE_ARCHIVE	5
+	#define MODE_MANAGE		6
 
 	int parseMode(char* userInput);
 	bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut);
