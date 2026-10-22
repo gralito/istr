@@ -5,9 +5,6 @@
 #include <stdio.h>          		// printf
 #include <stdlib.h>					// malloc, free
 
-// to move in another file
-#define MAX_SIZE_LINE	256
-
 // default values
 #define DEFAULT_TAG			"none\0"
 #define DEFAULT_PRIORITY	0		// priority : LOW
@@ -71,6 +68,7 @@ int main(int argc, char** argv) {
 
 			printf("Tracker file created.\n");
 			printf("Use 'istr add' to add an issue to the tracker.\n");
+			printf("To remove tracker, delete the .istr file.\n");
 			break;
 
 		// add a new issue to the tracker.
@@ -81,7 +79,6 @@ int main(int argc, char** argv) {
 				printf("Use 'istr init' to create a tracker file.\n");
 				return 1;
 			}
-			printf("Create an issue.\n");
 			
 			// check if a second argument (issue content) was provided
 			if(!argv[2]) {
@@ -126,8 +123,7 @@ int main(int argc, char** argv) {
 			}
 
 			// process issue into a string
-			// hardcoded
-			char line[256];
+			char line[MAX_SIZE_LINE];
 			if(!issueToLine(newIssue, &line[0], sizeof(line))) {
 				printf("Could not build line.\n");
 				return 1;
