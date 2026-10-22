@@ -10,7 +10,13 @@
 	#define MODE_ARCHIVE	5
 	#define MODE_MANAGE		6
 
+	#define FLAG_MANAGE_CONTENT		0
+	#define FLAG_MANAGE_PRIORITY	1
+	#define FLAG_MANAGE_TAG			2
+
+
 	int parseMode(char* userInput);
 	bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut);
+	long int parseManageFlag(char* userInput);
 
 #endif	// __PARSER_H__

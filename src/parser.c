@@ -34,3 +34,8 @@ bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOu
 	return true;
 }
 
+long int parseManageFlag(char* userInput) {
+
+
+	return 0;
+}
