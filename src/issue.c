@@ -1,5 +1,6 @@
 #include "../include/issue.h"
 #include "../include/ansi_colors.h"
+#include "../include/file.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -17,13 +18,13 @@ bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut) {
 	dataOut->status = STATUS_OPEN;
 
 	// process content -> argv[2]
-	dataOut->content = userInput;
+	strcpy(dataOut->content, userInput);
 
 	// process priority (default value)
 	dataOut->priority = priority;
 	
 	// process tag
-	dataOut->tag = tag;
+	strcpy(dataOut->tag, tag);
 
 	return true;
 }
@@ -44,7 +45,7 @@ bool issueToLine(Issue issue, char* dataOut, size_t size) {
 bool lineToIssue(char* line, Issue* dataOut) {
 
 	// process issue status
-	dataOut->status = line[0];
+	dataOut->status = line[0] == '1' ? 1 : 0;
 
 	// process issue priority
 	dataOut->priority = line[2] - '0';
@@ -61,7 +62,7 @@ bool lineToIssue(char* line, Issue* dataOut) {
 		i += 1;
 	}
 	tag[i] = '\0';
-	dataOut->tag = tag;
+	strcpy(dataOut->tag, tag);
 	
 	// process issue content
 	line += i + 2;					// jump over ") ".
@@ -70,7 +71,7 @@ bool lineToIssue(char* line, Issue* dataOut) {
 	strncpy(content, line, strlen(line));
 	content[strlen(line)] = '\0';
 	
-	dataOut->content = content;
+	strcpy(dataOut->content, content);
 
 	return true;
 }
@@ -116,7 +117,7 @@ bool showIssues(char* path, int count) {
 
 	while(1) {
 		char issueLine[MAX_SIZE_LINE];
-		Issue tempIssue = {0};
+		Issue tempIssue = {};
 		strncpy(issueLine, readOneLine(file, issueLine), sizeof(issueLine));
 		if(strcmp(issueLine, "\n")) {
 			lineCount += 1;
@@ -129,4 +130,20 @@ bool showIssues(char* path, int count) {
 	return true;
 }
 
+bool closeIssue(char* path, long issueId) {
+
+	FILE* file = fopen(path, "r+");
+	if(!file) return false;
+
+	long position = getPositionInFile(file, issueId);
+	if(position < 0) return false;
+
+	printf("position : %ld\n", position);
+
+	rewind(file);
+	if(!changeLineCharacter(file, position, '0')) return false;
+
+	fclose(file);
+	return true;
+}
 

@@ -2,11 +2,15 @@
 
 	#define __FILE_C__
 
+	#include <stdio.h>
+
 	bool processTrackerFileName(char** fullPathOut);
 	bool trackerFileExists(char* path);
 	bool createTrackerFile(char* path);
 	bool addLineToFile(char* path, char* line);
 	int countLinesInFile(char* path);
+	long getPositionInFile(FILE* file, long issueId);
+	bool changeLineCharacter(FILE* file, long position, char c);
 
 #endif	// __FILE_C__
 

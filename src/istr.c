@@ -42,7 +42,7 @@ int main(int argc, char** argv) {
 	int userMode = parseMode(argv[1]);
 	switch(userMode) {
 		// no mode valid mode was returned
-		case MODE_ERROR:	printf("error\n");
+		case MODE_ERROR:	printf("Unknown command : %s\n", argv[1]);
 							break;
 
 		// show all issues in the current repo.
@@ -142,6 +142,33 @@ int main(int argc, char** argv) {
 			displayIssue(newIssue, 0);
 			g_LineCount += 1;
 			showIssues(fullPath, g_LineCount);
+			break;
+
+		case MODE_CLOSE:	
+			printf("close mode.\n");
+			
+			long issueNumber = atol(argv[2]);
+			printf("issue : %ld\n", issueNumber);
+			if(!issueNumber) {
+				printf("Could not parse issue number.\n");
+				return 1;
+			}
+
+			if(!closeIssue(fullPath, issueNumber)) {
+				printf("Could not close issue.\n");
+				return 1;
+			}
+
+			printf("Issue closed.\n");
+			// get line in file at position issueNumber
+			break;
+
+		case MODE_ARCHIVE:
+			// copy closed issues into .istr-archive file
+			// (same directory)
+			// 2 options : 	istr archive			=> archive all
+			// 				istr archive <issueId>	=> archive a single issue
+			printf("Mode archive");
 			break;
 	}			
 

@@ -8,8 +8,7 @@
 
 bool processTrackerFileName(char** fullPathOut) {
 	// tracker file is an hidden file in the repository
-	*fullPathOut = getcwd(NULL, 0);
-	
+	*fullPathOut = getcwd(NULL, 0);	
 	if(*fullPathOut == NULL) return false;
 	
 	// append filename to working directory
@@ -59,3 +58,27 @@ int countLinesInFile(char* path) {
 	return counter;
 }
 
+long getPositionInFile(FILE* file, long issueId) {
+	
+	long position = 0;
+
+	for(int i = 0; i < issueId; i++) {
+
+		printf("i : %d\n", i);
+
+		// hardcoded
+		char buffer[256];
+		position = ftell(file);
+		fgets(buffer, sizeof(buffer), file);
+	}
+
+	return position;
+}
+
+bool changeLineCharacter(FILE* file, long position, char c) {
+
+	fseek(file, position, SEEK_SET);
+	if(fputc(c, file) == EOF) return false;
+	
+	return true;
+}

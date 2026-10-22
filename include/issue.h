@@ -14,16 +14,17 @@
 	#define STATUS_CLOSED		0
 	#define STATUS_OPEN			1
 
-
+	// max values
 	#define MAX_SIZE_LINE		256
-
+	#define MAX_SIZE_CONTENT	240
+	#define MAX_SIZE_TAG		16
 
 	typedef struct {
 		// long id;
 		int status;
-		char* content;
+		char content[MAX_SIZE_CONTENT];
 		int priority;
-		char* tag;
+		char tag[MAX_SIZE_TAG];
 	} Issue;
 	
 	bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut);
@@ -32,5 +33,6 @@
 	void displayIssue(Issue issue, int line);
 	bool showIssues(char* path, int count);
 	char* readOneLine(FILE* file, char* buffer);
+	bool closeIssue(char* path, long issueId);
 	
 #endif	// __ISSUE_H__
