@@ -1,4 +1,5 @@
 #include "../include/parser.h"
+#include "../include/issue.h"
 
 #include <stdio.h>
 #include <string.h>
@@ -41,9 +42,9 @@ long int parseFlag(char* userInput) {
 int parsePriority(char* userInput) {
 	
 	// priority can be low, medium or high
-	if		(!strcmp(userInput, "low"))		return 0;
-	else if	(!strcmp(userInput, "medium"))	return 1;
-	else if	(!strcmp(userInput, "high"))	return 2;
+	if		(!strcmp(userInput, "low"))		return PRIORITY_LOW;
+	else if	(!strcmp(userInput, "medium"))	return PRIORITY_MEDIUM;
+	else if	(!strcmp(userInput, "high"))	return PRIORITY_HIGH;
 	return -1;
 }
 
