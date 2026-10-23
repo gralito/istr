@@ -1,6 +1,7 @@
 #include "../include/issue.h"
 #include "../include/ansi_colors.h"
 #include "../include/file.h"
+#include "../include/parser.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -29,9 +30,38 @@ bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut) {
 	return true;
 }
 
-bool manageIssue(char* flag, char* value, int index) {
+bool manageIssue(char* path, int flag, char* value, int index) {	
 	
+	FILE* file = fopen(path, "r+");
+	if(!file)	return false;
 
+	long position = getPositionInFile(file, index);
+	if(position < 0) {
+		fclose(file);
+		return false;
+	}
+	position += 2;
+	switch(flag) {
+		case FLAG_MANAGE_PRIORITY:
+			if(!changeLineCharacter(file, position, *value)) {
+				fclose(file);
+				return false;
+			}
+			break;
+
+		case FLAG_MANAGE_TAG:
+			
+			break;
+		
+		case FLAG_MANAGE_CONTENT:
+
+			break;
+
+		default:
+			fclose(file);
+			return false;
+	}
+	fclose(file);
 	return true;
 }
 

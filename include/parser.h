@@ -17,6 +17,7 @@
 
 	int parseMode(char* userInput);
 	bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut);
-	long int parseManageFlag(char* userInput);
-
+	long int parseFlag(char* userInput);
+	int parsePriority(char* userInput);
+	
 #endif	// __PARSER_H__

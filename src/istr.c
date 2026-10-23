@@ -4,6 +4,7 @@
 
 #include <stdio.h>          		// printf
 #include <stdlib.h>					// malloc, free
+#include <string.h>					// strlen, strcpy
 
 // default values
 #define DEFAULT_TAG			"none\0"
@@ -162,14 +163,13 @@ int main(int argc, char** argv) {
 		case MODE_MANAGE:
 			// change a field of the issue
 			// istr manage <issueId> -<c/p/t> <newValue>
-			printf("mode manage");
+			printf("mode manage\n");
 
 			long issueId = atol(argv[2]);
 			if(!issueId) {
 				printf("Issue Id must be an integer.\n");
 				return 1;
 			}
-			printf("issue id : %ld\n", issueId);
 
 			// test if the issue id is valid
 			if(issueId > g_LineCount) {
@@ -178,12 +178,53 @@ int main(int argc, char** argv) {
 			}
 			
 			// parse flag
-
+			long flag = parseFlag(argv[3]);
+			if(!argv[4]) {
+				printf("Missing argument.\n");
+				return 1;
+			}
 			
-			// parse new value
+			// build updated issue
+			char value[MAX_SIZE_LINE];
+			switch(flag) {
+				case FLAG_MANAGE_CONTENT:
+					
+					break;
+				case FLAG_MANAGE_PRIORITY:
+					int newPriority = parsePriority(argv[4]);
+
+					if(newPriority == -1) {
+						printf("Could not parse priority.\n");
+						return 1;
+					}
+					snprintf(&value[0], 2, "%d", newPriority);
+					
+					break;
+
+				case FLAG_MANAGE_TAG:
+					// check input length
+					if(strlen(argv[4]) >= MAX_SIZE_TAG) {
+						printf("Tag must be 15 characters max.\n");
+						return 1;
+					}
+					break;
+				default:
+					printf("Could not parse flag.\n");
+					return -1;
+			}
+			if(!manageIssue(fullPath, flag, &value[0], issueId)) {
+				printf("Could not manage issue.\n");
+				return 1;
+			}
 
 			// modify issue
-			//
+
+			// change line
+			// copy file to array
+			// replace issue by updated one
+			// copy array to file
+
+			
 			break;
 
 		case MODE_ARCHIVE:
@@ -192,6 +233,14 @@ int main(int argc, char** argv) {
 			// 2 options : 	istr archive			=> archive all
 			// 				istr archive <issueId>	=> archive a single issue
 			printf("Mode archive");
+			if(argc == 2) {
+				// archive all closed issues
+
+				break;
+			}
+			
+			// archive a specific issue
+			
 
 			break;
 	}			

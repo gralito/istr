@@ -17,25 +17,33 @@ int parseMode(char* userInput) {
 	else if (!strcmp(userInput, "close")) 	return MODE_CLOSE;
 	else if (!strcmp(userInput, "archive"))	return MODE_ARCHIVE;
 	else if (!strcmp(userInput, "manage")) 	return MODE_MANAGE;
-	else	return MODE_ERROR;
+	else									return MODE_ERROR;
 }
 
 bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut) {
-	if(flag == 't') {
-		strncpy(tagOut, userInput, MAX_SIZE_TAG);	
-		printf("ok tag");
-	}
+	if(flag == 't') strncpy(tagOut, userInput, MAX_SIZE_TAG);	
 	else if(flag == 'p') {
-		printf("userInput : %s\n", userInput);
-		if(!strcmp(userInput, "low"))			*priorityOut = 0;
-		else if(!strcmp(userInput, "medium"))	*priorityOut = 1;
-		else if(!strcmp(userInput, "high"))		*priorityOut = 2;
+		*priorityOut = parsePriority(userInput);
+		if(*priorityOut == -1)	return false;
 	}
 	return true;
 }
 
-long int parseManageFlag(char* userInput) {
-
-
-	return 0;
+long int parseFlag(char* userInput) {
+	
+	// parse the flag in manage mode
+	if 		(!strcmp(userInput, "-t"))	return FLAG_MANAGE_TAG;
+	else if	(!strcmp(userInput, "-p"))	return FLAG_MANAGE_PRIORITY;
+	else if (!strcmp(userInput, "-c"))	return FLAG_MANAGE_CONTENT;
+	return -1;
 }
+
+int parsePriority(char* userInput) {
+	
+	// priority can be low, medium or high
+	if		(!strcmp(userInput, "low"))		return 0;
+	else if	(!strcmp(userInput, "medium"))	return 1;
+	else if	(!strcmp(userInput, "high"))	return 2;
+	return -1;
+}
+

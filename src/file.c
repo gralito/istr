@@ -63,9 +63,6 @@ long getPositionInFile(FILE* file, long issueId) {
 	long position = 0;
 
 	for(int i = 0; i < issueId; i++) {
-
-		printf("i : %d\n", i);
-
 		// hardcoded
 		char buffer[256];
 		position = ftell(file);
@@ -76,7 +73,8 @@ long getPositionInFile(FILE* file, long issueId) {
 }
 
 bool changeLineCharacter(FILE* file, long position, char c) {
-
+	
+	rewind(file);
 	fseek(file, position, SEEK_SET);
 	if(fputc(c, file) == EOF) return false;
 	
