@@ -2,6 +2,7 @@
 #include "../include/ansi_colors.h"
 #include "../include/file.h"
 #include "../include/parser.h"
+#include "../include/tools.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -9,61 +10,6 @@
 #include <string.h>
 
 
-bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut) {
-	
-	// process id -> <date-time> ? <timestamp> ?
-	// time_t timestamp = time(NULL);
-	// dataOut->id = (long)timestamp;
-	
-	// process status (default value)
-	dataOut->status = STATUS_OPEN;
-
-	// process content -> argv[2]
-	strcpy(dataOut->content, userInput);
-
-	// process priority (default value)
-	dataOut->priority = priority;
-	
-	// process tag
-	strcpy(dataOut->tag, tag);
-
-	return true;
-}
-
-bool manageIssue(char* path, int flag, char* value, int index) {	
-	
-	FILE* file = fopen(path, "r+");
-	if(!file)	return false;
-
-	long position = getPositionInFile(file, index);
-	if(position < 0) {
-		fclose(file);
-		return false;
-	}
-	position += 2;
-	switch(flag) {
-		case FLAG_MANAGE_PRIORITY:
-			if(!changeLineCharacter(file, position, *value)) {
-				fclose(file);
-				return false;
-			}
-			break;
-
-		case FLAG_MANAGE_TAG:
-			
-			break;
-		
-		case FLAG_MANAGE_CONTENT:
-
-			break;
-
-		default:
-			fclose(file);
-			return false;
-	}
-	fclose(file);
-	return true;
-}
 
 bool issueToLine(Issue issue, char* dataOut, size_t size) {
 	int count = snprintf(dataOut, size, "%d %d (%s) %s\n", issue.status, issue.priority, issue.tag, issue.content);
@@ -73,7 +19,7 @@ bool issueToLine(Issue issue, char* dataOut, size_t size) {
 }
 
 bool lineToIssue(char* line, Issue* dataOut) {
-
+	
 	// process issue status
 	dataOut->status = line[0] == '1' ? 1 : 0;
 
@@ -105,6 +51,98 @@ bool lineToIssue(char* line, Issue* dataOut) {
 
 	return true;
 }
+
+bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut) {
+	
+	// process id -> <date-time> ? <timestamp> ?
+	// time_t timestamp = time(NULL);
+	// dataOut->id = (long)timestamp;
+	
+	// process status (default value)
+	dataOut->status = STATUS_OPEN;
+
+	// process content -> argv[2]
+	strcpy(dataOut->content, userInput);
+
+	// process priority (default value)
+	dataOut->priority = priority;
+	
+	// process tag
+	strcpy(dataOut->tag, tag);
+
+	return true;
+}
+
+bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {	
+	
+	FILE* file = fopen(path, "r+");
+	if(!file)	return false;
+
+	long position = getPositionInFile(file, index);
+	if(position < 0) {
+		fclose(file);
+		return false;
+	}
+	// position += 2;
+
+	switch(flag) {
+		case FLAG_MANAGE_PRIORITY:
+			if(!changeLineCharacter(file, position, *value)) {
+				fclose(file);
+				return false;
+			}
+			break;
+
+		case FLAG_MANAGE_TAG:
+
+			char** array = buildStringArray(nbLines, MAX_SIZE_LINE);
+			if(array == NULL) {
+				printf("Could not allocate memory.\n");
+				return false;
+			}
+			
+			rewind(file);
+			copyFileToArray(file, &array[0], nbLines);
+			
+			fclose(file);
+
+			// open file in w mode so the modified issue appears first in the unsorted list
+			file = fopen(path, "w");
+			
+			// to fix (not passing path as argument in funcitons)
+			if(!file) return false;
+			fclose(file);				// resets file
+			/*
+			if(!addLineToFile(path, array[index - 1])) {
+				printf("Could not write in file %s\n", path);
+				return false;
+			}
+			
+			for(int i = 0; i < nbLines - 1; ++i) {
+				if(i != index - 1) {
+					if(!addLineToFile(path, array[i])) {
+						printf("Could not write in file.\n");
+						// freeStringArray(array);
+						return false;
+					}
+				}
+			}
+			*/
+			freeStringArray(array);
+			break;
+		
+		case FLAG_MANAGE_CONTENT:
+
+			break;
+
+		default:
+			fclose(file);
+			return false;
+	}
+	fclose(file);
+	return true;
+}
+
 
 void displayIssue(Issue issue, int line) {
     char* state = issue.status ? RED " OPEN " : GRN "CLOSED";

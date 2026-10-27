@@ -28,7 +28,7 @@
 	} Issue;
 	
 	bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut);
-	bool manageIssue(char* path, int flag, char* value, int index);
+	bool manageIssue(char* path, int nbLiens, int flag, char* value, int index);
 	bool issueToLine(Issue issue, char* dataOut, size_t size);
 	void displayIssue(Issue issue, int line);
 	bool showIssues(char* path, int count);

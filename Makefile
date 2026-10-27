@@ -55,7 +55,6 @@ uninstall:	## Uninstall program
 	@sudo rm -f $(INSTALL_DIR)/$(TARGET_FILE)
 	@echo "Uninstall completed..."
 
-
 clean: ## Clean artifacts
 	@rm -rf $(BUILD_DIR) $(BIN_DIR)
 	@echo "Cleaned build and bin directories."

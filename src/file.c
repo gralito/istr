@@ -80,3 +80,23 @@ bool changeLineCharacter(FILE* file, long position, char c) {
 	
 	return true;
 }
+
+bool copyFileToArray(FILE* file, char** arrayOut, long nbLines) {
+	
+	char buffer[MAX_SIZE_LINE];
+	int counter = 0;
+	// rewind(file);
+	while(fgets(buffer, sizeof(buffer), file) != NULL) {
+		// printf("ok");
+		snprintf(arrayOut[counter], MAX_SIZE_LINE, "%s", buffer);
+		counter += 1;
+	}
+
+	return true;
+}
+
+bool copyArrayToFile(char* path, char** array) {
+
+
+	return true;
+}

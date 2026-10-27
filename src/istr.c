@@ -117,6 +117,7 @@ int main(int argc, char** argv) {
 					return 1;
 				}
 			}
+
 			Issue newIssue = {0};
 			if(!createIssue(argv[2], priority, tag, &newIssue)) {
 				printf("Could not create issue");
@@ -163,6 +164,7 @@ int main(int argc, char** argv) {
 		case MODE_MANAGE:
 			// change a field of the issue
 			// istr manage <issueId> -<c/p/t> <newValue>
+			// one field at a time
 			printf("mode manage\n");
 
 			long issueId = atol(argv[2]);
@@ -172,13 +174,17 @@ int main(int argc, char** argv) {
 			}
 
 			// test if the issue id is valid
-			if(issueId > g_LineCount) {
+			if(	issueId > g_LineCount || issueId < 1) {
 				printf("Issue #%ld does not exist.\n", issueId);
 				return 1;
 			}
 			
 			// parse flag
 			long flag = parseFlag(argv[3]);
+			if(flag == -1) {
+				printf("Could not parse flag.\n");
+				return 1;
+			}
 			if(!argv[4]) {
 				printf("Missing argument.\n");
 				return 1;
@@ -188,8 +194,14 @@ int main(int argc, char** argv) {
 			char value[MAX_SIZE_LINE];
 			switch(flag) {
 				case FLAG_MANAGE_CONTENT:
-					
+					// check input length
+					if(strlen(argv[4]) > MAX_SIZE_CONTENT) {
+						printf("Issue content must be %d characters max.\n", MAX_SIZE_CONTENT);
+						return 1;
+					}
+					snprintf(&value[0], MAX_SIZE_CONTENT, "%s", argv[4]);
 					break;
+
 				case FLAG_MANAGE_PRIORITY:
 					int newPriority = parsePriority(argv[4]);
 
@@ -204,15 +216,17 @@ int main(int argc, char** argv) {
 				case FLAG_MANAGE_TAG:
 					// check input length
 					if(strlen(argv[4]) >= MAX_SIZE_TAG) {
-						printf("Tag must be 15 characters max.\n");
+						printf("Tag must be %d characters max.\n", MAX_SIZE_TAG);
 						return 1;
 					}
+					snprintf(&value[0], MAX_SIZE_TAG, "%s", argv[4]);
 					break;
+				
 				default:
 					printf("Could not parse flag.\n");
 					return -1;
 			}
-			if(!manageIssue(fullPath, flag, &value[0], issueId)) {
+			if(!manageIssue(fullPath, g_LineCount, flag, &value[0], issueId)) {
 				printf("Could not manage issue.\n");
 				return 1;
 			}
