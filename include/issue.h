@@ -32,7 +32,7 @@
 	bool issueToLine(Issue issue, char* dataOut, size_t size);
 	void displayIssue(Issue issue, int line);
 	bool showIssues(char* path, int count);
-	char* readOneLine(FILE* file, char* buffer);
+	bool readOneLine(FILE* file, char* buffer);
 	bool closeIssue(char* path, long issueId);
 	
 #endif	// __ISSUE_H__

@@ -18,9 +18,3 @@ char** buildStringArray(int nbLines, int lineSize) {
 	return array;
 }
 
-void freeStringArray(char** array) {
-
-	for(int i = 0; i < strlen(array[0]); i++) free(array[i]);
-	free(array);
-}
-

@@ -105,30 +105,16 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			copyFileToArray(file, &array[0], nbLines);
 			
 			fclose(file);
+			for(int i = 0; i < nbLines; i++)	printf("%s\n", array[i]);
 
 			// open file in w mode so the modified issue appears first in the unsorted list
-			file = fopen(path, "w");
+			// file = fopen(path, "w");
 			
 			// to fix (not passing path as argument in funcitons)
-			if(!file) return false;
-			fclose(file);				// resets file
-			/*
-			if(!addLineToFile(path, array[index - 1])) {
-				printf("Could not write in file %s\n", path);
-				return false;
-			}
+			// if(!file) return false;
+			// fclose(file);				// resets file
 			
-			for(int i = 0; i < nbLines - 1; ++i) {
-				if(i != index - 1) {
-					if(!addLineToFile(path, array[i])) {
-						printf("Could not write in file.\n");
-						// freeStringArray(array);
-						return false;
-					}
-				}
-			}
-			*/
-			freeStringArray(array);
+			
 			break;
 		
 		case FLAG_MANAGE_CONTENT:
@@ -169,13 +155,13 @@ void displayIssue(Issue issue, int line) {
 	}
 }
 
-char* readOneLine(FILE* file, char* buffer) {
+bool readOneLine(FILE* file, char* buffer) {
 	
 	if(fgets(buffer, MAX_SIZE_LINE * sizeof(*buffer), file)) {
 		buffer[strlen(buffer) - 1] = '\0';
-		return buffer;
+		return true;
 	}
-	return "\0";
+	return false;
 }
 
 bool showIssues(char* path, int count) {
@@ -186,7 +172,8 @@ bool showIssues(char* path, int count) {
 	while(1) {
 		char issueLine[MAX_SIZE_LINE];
 		Issue tempIssue = {};
-		strncpy(issueLine, readOneLine(file, issueLine), sizeof(issueLine));
+		// strncpy(issueLine, readOneLine(file, issueLine), sizeof(issueLine));
+		if(!readOneLine(file, &issueLine[0])) return false;
 		if(strcmp(issueLine, "\n")) {
 			lineCount += 1;
 			lineToIssue(issueLine, &tempIssue);
