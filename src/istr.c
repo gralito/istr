@@ -195,8 +195,9 @@ int main(int argc, char** argv) {
 			switch(flag) {
 				case FLAG_MANAGE_CONTENT:
 					// check input length
-					if(strlen(argv[4]) > MAX_SIZE_CONTENT) {
-						printf("Issue content must be %d characters max.\n", MAX_SIZE_CONTENT);
+					// including the null termination
+					if(strlen(argv[4]) >= MAX_SIZE_CONTENT) {
+						printf("Issue content must be %d characters max.\n", MAX_SIZE_CONTENT - 1);
 						return 1;
 					}
 					snprintf(&value[0], MAX_SIZE_CONTENT, "%s", argv[4]);
@@ -215,8 +216,9 @@ int main(int argc, char** argv) {
 
 				case FLAG_MANAGE_TAG:
 					// check input length
+					// including the null termination
 					if(strlen(argv[4]) >= MAX_SIZE_TAG) {
-						printf("Tag must be %d characters max.\n", MAX_SIZE_TAG);
+						printf("Tag must be %d characters max.\n", MAX_SIZE_TAG -1);
 						return 1;
 					}
 					snprintf(&value[0], MAX_SIZE_TAG, "%s", argv[4]);

@@ -2,7 +2,6 @@
 #include "../include/ansi_colors.h"
 #include "../include/file.h"
 #include "../include/parser.h"
-#include "../include/tools.h"
 
 #include <stdio.h>
 #include <stdlib.h>
@@ -87,6 +86,7 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 
 	switch(flag) {
 		case FLAG_MANAGE_PRIORITY:
+			position += 2;
 			if(!changeLineCharacter(file, position, *value)) {
 				fclose(file);
 				return false;
@@ -94,27 +94,47 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			break;
 
 		case FLAG_MANAGE_TAG:
-
-			char** array = buildStringArray(nbLines, MAX_SIZE_LINE);
-			if(array == NULL) {
-				printf("Could not allocate memory.\n");
-				return false;
-			}
-			
 			rewind(file);
-			copyFileToArray(file, &array[0], nbLines);
 			
-			fclose(file);
-			for(int i = 0; i < nbLines; i++)	printf("%s\n", array[i]);
+			// memory allocations
+			// issuesArray => an array of strings containing the issues
+			char** issuesArray = malloc(nbLines * sizeof(char*));
+			if(!issuesArray) return false;
+			
+			for(int i = 0; i < nbLines; i++) {
+				issuesArray[i] = malloc(MAX_SIZE_LINE * sizeof(char));
+				if(!issuesArray[i]) {
+					free(issuesArray);
+					break;
+				}
+			}
 
-			// open file in w mode so the modified issue appears first in the unsorted list
-			// file = fopen(path, "w");
+			rewind(file);
 			
-			// to fix (not passing path as argument in funcitons)
-			// if(!file) return false;
-			// fclose(file);				// resets file
+			for(int i = 0; i < nbLines; i++) {
+				readOneLine(file, issuesArray[i]);
+
+				if(i == index - 1) {
+					Issue issue = {0};
+					lineToIssue(issuesArray[i], &issue);
+					strcpy(issue.tag, value);
+					if(!issueToLine(issue, issuesArray[i], MAX_SIZE_LINE)) return false;
+				}
+			}
+
+			fclose(file);
 			
+			file = fopen(path, "w");
+			if(!file) return false;
 			
+			for(int i = 0; i < nbLines; i++) {
+				if(i != index - 1)	strcat(issuesArray[i], "\n");
+				if(!addLineToFile(path, issuesArray[i])) return false;
+			}
+
+			// deallocate the data array.
+			for(int i = 0; i < nbLines; i++) free(issuesArray[i]);
+			free(issuesArray);
 			break;
 		
 		case FLAG_MANAGE_CONTENT:
