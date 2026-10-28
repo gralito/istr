@@ -11,7 +11,7 @@
 
 
 bool issueToLine(Issue issue, char* dataOut, size_t size) {
-	int count = snprintf(dataOut, size, "%d %d (%s) %s\n", issue.status, issue.priority, issue.tag, issue.content);
+	int count = snprintf(dataOut, size, "%d %d (%s) %s", issue.status, issue.priority, issue.tag, issue.content);
 	if(count == -1)		return false;
 	if(count >= size)	printf("Warning : content is too long, will be truncated.\n");
 	return true;
@@ -128,7 +128,7 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			if(!file) return false;
 			
 			for(int i = 0; i < nbLines; i++) {
-				if(i != index - 1)	strcat(issuesArray[i], "\n");
+				// if(i != index - 1)	strcat(issuesArray[i], "\n");
 				if(!addLineToFile(path, issuesArray[i])) return false;
 			}
 
@@ -166,7 +166,7 @@ void displayIssue(Issue issue, int line) {
 	}
 	
 	if(line > 0)
-	    printf("% 3d [%s" CRESET "] %16s " CRESET " (%s) %s\n",line, state, priority, issue.tag, issue.content);
+	    printf("% 3d [%s" CRESET "] %16s " CRESET " (%s) %s",line, state, priority, issue.tag, issue.content);
 	else {
 		printf("\tStatus : %s" CRESET "\n", state);
 		printf("\tPriority : %s" CRESET "\n", priority);
@@ -178,7 +178,7 @@ void displayIssue(Issue issue, int line) {
 bool readOneLine(FILE* file, char* buffer) {
 	
 	if(fgets(buffer, MAX_SIZE_LINE * sizeof(*buffer), file)) {
-		buffer[strlen(buffer) - 1] = '\0';
+		// buffer[strlen(buffer) - 1] = '\0';
 		return true;
 	}
 	return false;
@@ -192,8 +192,10 @@ bool showIssues(char* path, int count) {
 	while(1) {
 		char issueLine[MAX_SIZE_LINE];
 		Issue tempIssue = {};
-		// strncpy(issueLine, readOneLine(file, issueLine), sizeof(issueLine));
+		
 		if(!readOneLine(file, &issueLine[0])) return false;
+		// printf("line : %s\n", issueLine);
+		
 		if(strcmp(issueLine, "\n")) {
 			lineCount += 1;
 			lineToIssue(issueLine, &tempIssue);

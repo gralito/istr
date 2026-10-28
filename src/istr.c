@@ -69,7 +69,7 @@ int main(int argc, char** argv) {
 
 			printf("Tracker file created.\n");
 			printf("Use 'istr add' to add an issue to the tracker.\n");
-			printf("To remove tracker, enter 'istr clean'\n");
+			printf("To remove tracker, enter 'istr untrack'\n");
 			break;
 
 		// add a new issue to the tracker.
