@@ -100,3 +100,12 @@ bool copyArrayToFile(char* path, char** array) {
 
 	return true;
 }
+
+bool emptyFile(char* path) {
+
+	FILE* file = fopen(path, "w");
+	if(!file) return false;
+	if(fclose(file) == EOF) return false;
+	return true;
+}
+

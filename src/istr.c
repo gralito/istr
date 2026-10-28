@@ -252,6 +252,20 @@ int main(int argc, char** argv) {
 
 			
 			break;
+		case MODE_CLEAN:
+			// clean the issue tracker
+			// file is emptied without possible way back.
+			if(argc > 2) {
+				printf("Too many arguments.\n");
+				return 1;
+			}
+			
+			if(!emptyFile(fullPath)) {
+				printf("Could not reset tracker file.\n");
+				return 1;
+			}
+			printf("Tracker was successfully cleaned.");
+			break;
 
 		case MODE_ARCHIVE:
 			// copy closed issues into .istr-archive file
