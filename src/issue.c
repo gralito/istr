@@ -61,6 +61,7 @@ bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut) {
 	dataOut->status = STATUS_OPEN;
 
 	// process content -> argv[2]
+	userInput[strlen(userInput) - 1] = '\0';
 	strcpy(dataOut->content, userInput);
 
 	// process priority (default value)

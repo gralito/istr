@@ -7,6 +7,7 @@
 #include <string.h>					// strlen, strcpy
 
 // default values
+#define DEFAULT_STATUS		1		// status : OPEN
 #define DEFAULT_TAG			"none\0"
 #define DEFAULT_PRIORITY	0		// priority : LOW
 
@@ -89,6 +90,7 @@ int main(int argc, char** argv) {
 			}
 			
 			// set default values
+			int status = DEFAULT_STATUS;
 			int priority = DEFAULT_PRIORITY;
 			char tag[16] = DEFAULT_TAG;
 
@@ -118,6 +120,12 @@ int main(int argc, char** argv) {
 				}
 			}
 
+			// a test to create a new Issue without the struct.
+			// the user input is directly parsed into a line to append to the file.
+			char line[MAX_SIZE_LINE];
+			snprintf(line, MAX_SIZE_LINE, "%d %d (%s) %s\n", status, priority, tag, argv[2]);
+			
+			/*
 			Issue newIssue = {0};
 			if(!createIssue(argv[2], priority, tag, &newIssue)) {
 				printf("Could not create issue");
@@ -130,14 +138,16 @@ int main(int argc, char** argv) {
 				printf("Could not build line.\n");
 				return 1;
 			}
-			
+			*/
+
+
 			// add the processed line to the tracker
 			if(!addLineToFile(fullPath, line)) {
 				printf("Could not add issue to tracker file.\n");
 				return 1;
 			}
 			printf("New issue successfully added to tracker.\n");
-			displayIssue(newIssue, 0);
+			// displayIssue(newIssue, 0);
 			g_LineCount += 1;
 			showIssues(fullPath, g_LineCount);
 			break;
