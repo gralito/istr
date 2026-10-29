@@ -14,6 +14,7 @@
 // global variables
 int g_NoFile;			// set to 0 if a tracker file exists in current directory.
 int g_LineCount;		// number of entries in tracker file.
+char* g_FullPath;;		// complete path to the tracker file.
 
 
 int main(int argc, char** argv) {

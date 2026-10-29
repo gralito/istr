@@ -11,7 +11,7 @@
 
 
 bool issueToLine(Issue issue, char* dataOut, size_t size) {
-	int count = snprintf(dataOut, size, "%d %d (%s) %s", issue.status, issue.priority, issue.tag, issue.content);
+	int count = snprintf(dataOut, size, "%d %d (%s) %s\n", issue.status, issue.priority, issue.tag, issue.content);
 	if(count == -1)		return false;
 	if(count >= size)	printf("Warning : content is too long, will be truncated.\n");
 	return true;
@@ -95,6 +95,7 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			break;
 
 		case FLAG_MANAGE_TAG:
+		case FLAG_MANAGE_CONTENT:
 			rewind(file);
 			
 			// memory allocations
@@ -118,7 +119,10 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 				if(i == index - 1) {
 					Issue issue = {0};
 					lineToIssue(issuesArray[i], &issue);
-					strcpy(issue.tag, value);
+					if(flag == FLAG_MANAGE_TAG)
+						strcpy(issue.tag, value);
+					else if (flag == FLAG_MANAGE_CONTENT)
+						strcpy(issue.content, value);
 					if(!issueToLine(issue, issuesArray[i], MAX_SIZE_LINE)) return false;
 				}
 			}
@@ -138,10 +142,6 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			free(issuesArray);
 			break;
 		
-		case FLAG_MANAGE_CONTENT:
-
-			break;
-
 		default:
 			fclose(file);
 			return false;
