@@ -155,10 +155,8 @@ int main(int argc, char** argv) {
 			break;
 
 		case MODE_CLOSE:	
-			printf("close mode.\n");
 			
 			long issueNumber = atol(argv[2]);
-			printf("issue : %ld\n", issueNumber);
 			if(!issueNumber) {
 				printf("Could not parse issue number.\n");
 				return 1;
@@ -169,8 +167,7 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 
-			printf("Issue closed.\n");
-			// get line in file at position issueNumber
+			printf("Issue #%ld closed.\n", issueNumber);
 			break;
 
 		case MODE_MANAGE:

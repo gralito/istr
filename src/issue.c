@@ -216,8 +216,6 @@ bool closeIssue(char* path, long issueId) {
 	long position = getPositionInFile(file, issueId);
 	if(position < 0) return false;
 
-	printf("position : %ld\n", position);
-
 	rewind(file);
 	if(!changeLineCharacter(file, position, '0')) return false;
 
