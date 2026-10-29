@@ -122,6 +122,7 @@ int main(int argc, char** argv) {
 
 			// a test to create a new Issue without the struct.
 			// the user input is directly parsed into a line to append to the file.
+			// works OK.
 			char line[MAX_SIZE_LINE];
 			snprintf(line, MAX_SIZE_LINE, "%d %d (%s) %s\n", status, priority, tag, argv[2]);
 			
