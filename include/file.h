@@ -4,7 +4,7 @@
 
 	#include <stdio.h>
 
-	bool processTrackerFileName(char** fullPathOut);
+	bool processFullFileName(char** fullPathOut, char* fileName);
 	bool trackerFileExists(char* path);
 	bool createTrackerFile(char* path);
 	bool addLineToFile(char* path, char* line);

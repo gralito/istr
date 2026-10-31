@@ -11,6 +11,10 @@
 #define DEFAULT_TAG			"none\0"
 #define DEFAULT_PRIORITY	0		// priority : LOW
 
+// file names
+#define TRACKER_FILE		"/.istr"
+#define ARCHIVE_FILE		"/.istr-archive"
+
 // global variables
 int g_NoFile;			// set to 0 if a tracker file exists in current directory.
 int g_LineCount;		// number of entries in tracker file.
@@ -28,16 +32,15 @@ int main(int argc, char** argv) {
     }
 
 	// process expected tracker file name
-	char* fullPath;
-	if(!processTrackerFileName(&fullPath)) {
+	if(!processFullFileName(&g_FullPath, TRACKER_FILE)) {
 		printf("Could not process tracker file name.\n");
 		return 1;
 	}
 
     // check if there is a tracker file in the current directory
 	// and set global variable according to the result.
-	g_NoFile = (!trackerFileExists(fullPath));
-	g_LineCount = countLinesInFile(fullPath);
+	g_NoFile = (!trackerFileExists(g_FullPath));
+	g_LineCount = countLinesInFile(g_FullPath);
 
 	int userMode = parseMode(argv[1]);
 	switch(userMode) {
@@ -52,7 +55,7 @@ int main(int argc, char** argv) {
 				printf("Use 'istr init' to create a tracker file.\n");
 				return 1;
 			}
-			showIssues(fullPath, g_LineCount);
+			showIssues(g_FullPath, g_LineCount);
 			break;
 
 		// initialize a tracker
@@ -64,7 +67,7 @@ int main(int argc, char** argv) {
 			}
 
 			// create a tracker file
-			if(!createTrackerFile(fullPath)) {
+			if(!createTrackerFile(g_FullPath)) {
 				printf("Could not create tracker file.\n");
 				return 1;
 			}
@@ -144,14 +147,14 @@ int main(int argc, char** argv) {
 
 
 			// add the processed line to the tracker
-			if(!addLineToFile(fullPath, line)) {
+			if(!addLineToFile(g_FullPath, line)) {
 				printf("Could not add issue to tracker file.\n");
 				return 1;
 			}
 			printf("New issue successfully added to tracker.\n");
 			// displayIssue(newIssue, 0);
 			g_LineCount += 1;
-			showIssues(fullPath, g_LineCount);
+			showIssues(g_FullPath, g_LineCount);
 			break;
 
 		case MODE_CLOSE:	
@@ -162,7 +165,7 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 
-			if(!closeIssue(fullPath, issueNumber)) {
+			if(!closeIssue(g_FullPath, issueNumber)) {
 				printf("Could not close issue.\n");
 				return 1;
 			}
@@ -237,7 +240,7 @@ int main(int argc, char** argv) {
 					printf("Could not parse flag.\n");
 					return -1;
 			}
-			if(!manageIssue(fullPath, g_LineCount, flag, &value[0], issueId)) {
+			if(!manageIssue(g_FullPath, g_LineCount, flag, &value[0], issueId)) {
 				printf("Could not manage issue.\n");
 				return 1;
 			}
@@ -259,7 +262,7 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 			
-			if(!emptyFile(fullPath)) {
+			if(!emptyFile(g_FullPath)) {
 				printf("Could not reset tracker file.\n");
 				return 1;
 			}

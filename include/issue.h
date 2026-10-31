@@ -14,6 +14,10 @@
 	#define STATUS_CLOSED		0
 	#define STATUS_OPEN			1
 
+	// archive mode
+	#define ARCHIVE_ALL			0
+	#define ARCHIVE_SINGLE		1
+
 	// max values
 	#define MAX_SIZE_LINE		256
 	#define MAX_SIZE_CONTENT	240

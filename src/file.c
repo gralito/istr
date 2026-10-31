@@ -6,14 +6,14 @@
 
 #define MAX_SIZE_LINE		256
 
-bool processTrackerFileName(char** fullPathOut) {
+bool processFullFileName(char** fullPathOut, char* fileName) {
 	// tracker file is an hidden file in the repository
 	*fullPathOut = getcwd(NULL, 0);	
 	if(*fullPathOut == NULL) return false;
 	
 	// append filename to working directory
-	strcat(*fullPathOut, "/.istr");
-
+	strcat(*fullPathOut, fileName);
+	
 	return true;
 }
 
