@@ -327,6 +327,53 @@ int main(int argc, char** argv) {
 			for(int i = 0; i < g_LineCount; i++) free(tempArray[i]);
 			free(tempArray);
 			break;
+		
+		case MODE_REMOVE:
+			printf("mode remove\n");
+
+			// istr remove <issueId>
+			// additionnal args will be ignored
+			// parse issue number
+			long issueId1 = atol(argv[2]);
+			if(!issueId1) {
+				printf("Issue Id must be an integer.\n");
+				return 1;
+			}
+
+			// get issues into array
+			// allocate memory for an array of strings to store issues
+			char** tempArray1 = (char**)malloc(g_LineCount * sizeof(*tempArray1));
+			if(!tempArray1) return 1;
+			for(int i = 0; i < g_LineCount; i++) {
+				tempArray1[i] = malloc(MAX_SIZE_LINE * sizeof(tempArray1[i]));
+				if(!tempArray1[i]) {
+					free(tempArray1);
+					return 1;
+				}
+			}
+
+			// open tracker file and store issues
+			file = fopen(g_FullPath, "r");
+			copyFileToArray(file, tempArray1, g_LineCount);
+			fclose(file);	
+
+			// reset tracker file
+			file = fopen(g_FullPath, "w");
+			if(!file) return 1;
+			fclose(file);
+
+			// recopy array into file by skipping issue #issueId
+			for(int i = 0; i < g_LineCount; i++) {
+				if(i != issueId1 - 1) {
+					if(!addLineToFile(g_FullPath, tempArray1[i])) return 1;
+				}
+			}
+
+			// deallocate memory
+			for(int i = 0; i < g_LineCount; i++) free(tempArray1[i]);
+			free(tempArray1);
+
+			break;
 	}			
 
     return 0;

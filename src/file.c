@@ -108,7 +108,6 @@ bool copyFileToArray(FILE* file, char** arrayOut, long nbLines) {
 
 bool copyArrayToFile(char* path, char** array) {
 
-
 	return true;
 }
 

@@ -10,6 +10,7 @@
 	#define MODE_ARCHIVE	5
 	#define MODE_MANAGE		6
 	#define MODE_CLEAN		7
+	#define MODE_REMOVE		8
 
 	#define FLAG_MANAGE_CONTENT		0
 	#define FLAG_MANAGE_PRIORITY	1
