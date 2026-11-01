@@ -17,7 +17,18 @@ bool processFullFileName(char** fullPathOut, char* fileName) {
 	return true;
 }
 
-bool trackerFileExists(char* path) {
+// this one or the previous one
+// pending tests
+bool processFilename(char* pathOut, char* fileName) {
+	pathOut = getcwd(NULL, 0);
+	if(pathOut == NULL) return false;
+
+	strcat(pathOut, fileName);
+
+	return true;
+}
+
+bool fileExists(char* path) {
 
 	FILE* istrFile = fopen(path, "r");
 	if(!istrFile) return false;

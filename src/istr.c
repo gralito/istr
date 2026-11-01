@@ -5,6 +5,7 @@
 #include <stdio.h>          		// printf
 #include <stdlib.h>					// malloc, free
 #include <string.h>					// strlen, strcpy
+#include <unistd.h>					// getcwd
 
 // default values
 #define DEFAULT_STATUS		1		// status : OPEN
@@ -15,15 +16,17 @@
 #define TRACKER_FILE		"/.istr"
 #define ARCHIVE_FILE		"/.istr-archive"
 
+#define MAX_PATH 			256
+
 // global variables
 int g_NoFile;			// set to 0 if a tracker file exists in current directory.
 int g_LineCount;		// number of entries in tracker file.
-char* g_FullPath;;		// complete path to the tracker file.
+char* g_FullPath;		// complete path to the tracker file.
 
 
-int main(int argc, char** argv) {
+int main(int argc, char** argv) {	
 
-    // if no argument is provided
+	// if no argument is provided
     // displays a message and simply leaves the program.
     if(argc < 2) {
         printf("Command requires at least one argument.\n");
@@ -39,7 +42,7 @@ int main(int argc, char** argv) {
 
     // check if there is a tracker file in the current directory
 	// and set global variable according to the result.
-	g_NoFile = (!trackerFileExists(g_FullPath));
+	g_NoFile = (!fileExists(g_FullPath));
 	g_LineCount = countLinesInFile(g_FullPath);
 
 	int userMode = parseMode(argv[1]);
@@ -270,20 +273,59 @@ int main(int argc, char** argv) {
 			break;
 
 		case MODE_ARCHIVE:
-			// copy closed issues into .istr-archive file
-			// (same directory)
+			// copy closed issues into .istr-archive file in the same directory
 			// 2 options : 	istr archive			=> archive all
 			// 				istr archive <issueId>	=> archive a single issue
-			printf("Mode archive");
-			if(argc == 2) {
-				// archive all closed issues
 
-				break;
+			// process archive file name and check file existence
+			char archivePath[MAX_PATH];
+			strcpy(archivePath, getcwd(NULL, 0));
+			strcat(archivePath, ARCHIVE_FILE);
+
+			if(!fileExists(archivePath)) {
+				printf("no archive file\n");
+				printf("implement creation\n");
+				return 1;
 			}
-			
-			// archive a specific issue
-			
 
+			// allocate memory for an array of strings to store issues
+			char** tempArray = (char**)malloc(g_LineCount * sizeof(*tempArray));
+			if(!tempArray) return 1;
+			for(int i = 0; i < g_LineCount; i++) {
+				tempArray[i] = malloc(MAX_SIZE_LINE * sizeof(tempArray[i]));
+				if(!tempArray[i]) {
+					free(tempArray);
+					return 1;
+				}
+			}
+
+			// open tracker file and store issues
+			FILE* file = fopen(g_FullPath, "r");
+			copyFileToArray(file, tempArray, g_LineCount);
+			fclose(file);
+
+			// reset tracker file before copying
+			file = fopen(g_FullPath, "w");
+			if(!file) return 1;
+			fclose(file);
+
+			// copy all closed issues into .istr-archive
+			// and open issues in .istr file (this file is reset)
+			for(int i = 0; i < g_LineCount; i++) {
+				if(tempArray[i][0] == '0') {
+					printf("closed\n");
+					if(!addLineToFile(archivePath, tempArray[i])) return 1;
+				}
+				else if(tempArray[i][0] == '1') {
+					printf("open\n");
+					if(!addLineToFile(g_FullPath, tempArray[i])) return 1;
+				}
+				printf("array[%d] : %s", i, tempArray[i]);
+			}
+
+			// deallocate memory
+			for(int i = 0; i < g_LineCount; i++) free(tempArray[i]);
+			free(tempArray);
 			break;
 	}			
 

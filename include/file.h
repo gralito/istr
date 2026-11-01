@@ -5,7 +5,8 @@
 	#include <stdio.h>
 
 	bool processFullFileName(char** fullPathOut, char* fileName);
-	bool trackerFileExists(char* path);
+	bool processFilename(char* pathOut, char* fileName);
+	bool fileExists(char* path);
 	bool createTrackerFile(char* path);
 	bool addLineToFile(char* path, char* line);
 	int countLinesInFile(char* path);
