@@ -291,18 +291,35 @@ int main(int argc, char** argv) {
 			if(!file) return 1;
 			fclose(file);
 
-			// copy all closed issues into .istr-archive
-			// and open issues in .istr file (this file is reset)
-			for(int i = 0; i < g_LineCount; i++) {
-				if(tempArray[i][0] == '0') {
-					printf("closed\n");
-					if(!addLineToFile(archivePath, tempArray[i])) return 1;
+			if(argc == 2) {
+				// copy all closed issues into .istr-archive
+				// and open issues in .istr file (this file is reset)
+				for(int i = 0; i < g_LineCount; i++) {
+					if(tempArray[i][0] == '0') {
+						printf("closed\n");
+						if(!addLineToFile(archivePath, tempArray[i])) return 1;
+					}
+					else if(tempArray[i][0] == '1') {
+						printf("open\n");
+						if(!addLineToFile(g_FullPath, tempArray[i])) return 1;
+					}
+					printf("array[%d] : %s", i, tempArray[i]);
 				}
-				else if(tempArray[i][0] == '1') {
-					printf("open\n");
-					if(!addLineToFile(g_FullPath, tempArray[i])) return 1;
+			}
+			else if(argc > 2) {
+				long issueNum = atol(argv[2]);
+				if(!issueNum) {
+					printf("Issue number must be an integer");
+					return 1;
 				}
-				printf("array[%d] : %s", i, tempArray[i]);
+				for(int i = 0; i < g_LineCount; i++) {
+					if(i == issueNum - 1) {
+						if(!addLineToFile(archivePath, tempArray[i])) return 1;
+					}
+					else {
+						if(!addLineToFile(g_FullPath, tempArray[i])) return 1;
+					}
+				}
 			}
 
 			// deallocate memory
