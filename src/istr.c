@@ -127,28 +127,10 @@ int main(int argc, char** argv) {
 				}
 			}
 
-			// a test to create a new Issue without the struct.
 			// the user input is directly parsed into a line to append to the file.
-			// works OK.
 			char line[MAX_SIZE_LINE];
 			snprintf(line, MAX_SIZE_LINE, "%d %d (%s) %s\n", status, priority, tag, argv[2]);
 			
-			/*
-			Issue newIssue = {0};
-			if(!createIssue(argv[2], priority, tag, &newIssue)) {
-				printf("Could not create issue");
-				return 1;
-			}
-
-			// process issue into a string
-			char line[MAX_SIZE_LINE];
-			if(!issueToLine(newIssue, &line[0], sizeof(line))) {
-				printf("Could not build line.\n");
-				return 1;
-			}
-			*/
-
-
 			// add the processed line to the tracker
 			if(!addLineToFile(g_FullPath, line)) {
 				printf("Could not add issue to tracker file.\n");
