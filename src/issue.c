@@ -167,7 +167,7 @@ void displayIssue(Issue issue, int line) {
 	}
 	
 	if(line > 0)
-	    printf("% 3d [%s" CRESET "] %16s " CRESET " (%s) %s",line, state, priority, issue.tag, issue.content);
+	    printf("% 3d [%s" CRESET "] => %16s" CRESET " : %-15s %s",line, state, priority, issue.tag, issue.content);
 	else {
 		printf("\tStatus : %s" CRESET "\n", state);
 		printf("\tPriority : %s" CRESET "\n", priority);
