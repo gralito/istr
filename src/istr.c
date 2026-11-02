@@ -1,6 +1,4 @@
 #include "../include/file.h"		// processLocalIssueFileName, trackerFileExists
-#include "../include/parser.h"		// parseMode
-#include "../include/issue.h"		// createIssue
 
 #include <stdio.h>          		// printf
 #include <stdlib.h>					// malloc, free
@@ -8,9 +6,9 @@
 #include <unistd.h>					// getcwd
 
 // default values
-#define DEFAULT_STATUS		1		// status : OPEN
+#define DEFAULT_STATUS		1			// status : OPEN
 #define DEFAULT_TAG			"none\0"
-#define DEFAULT_PRIORITY	0		// priority : LOW
+#define DEFAULT_PRIORITY	0			// priority : LOW
 
 // file names
 #define TRACKER_FILE		"/.istr"
