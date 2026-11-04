@@ -21,5 +21,6 @@
 	bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut);
 	long int parseFlag(char* userInput);
 	int parsePriority(char* userInput);
+    int parseIssueId(char* userInput);
 	
 #endif	// __PARSER_H__

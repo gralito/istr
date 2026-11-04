@@ -3,6 +3,7 @@
 
 #include <stdio.h>
 #include <string.h>
+#include <stdlib.h>
 
 // move to another file
 #define MAX_SIZE_TAG	16
@@ -50,3 +51,12 @@ int parsePriority(char* userInput) {
 	return -1;
 }
 
+int parseIssueId(char* userInput) {
+    
+    // using atoi fuction
+    int result = atoi(userInput);
+    if(!result) return 0;
+    if(result < 1) return 0;
+    
+    return result;
+}
