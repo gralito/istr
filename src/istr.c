@@ -1,4 +1,6 @@
 #include "../include/file.h"		// processLocalIssueFileName, trackerFileExists
+#include "../include/issue.h"
+#include "../include/parser.h"
 
 #include <stdio.h>          		// printf
 #include <stdlib.h>					// malloc, free
@@ -42,6 +44,7 @@ int main(int argc, char** argv) {
 	// and set global variable according to the result.
 	g_NoFile = (!fileExists(g_FullPath));
 	g_LineCount = countLinesInFile(g_FullPath);
+    
 
 	int userMode = parseMode(argv[1]);
 	switch(userMode) {
@@ -56,6 +59,62 @@ int main(int argc, char** argv) {
 				printf("Use 'istr init' to create a tracker file.\n");
 				return 1;
 			}
+
+            // check show archive mode
+            if(argc > 2 && !strcmp(argv[2], "archive")) {
+
+                // build archive file name
+			    char archivePath[MAX_PATH];
+			    strcpy(archivePath, getcwd(NULL, 0));
+			    strcat(archivePath, ARCHIVE_FILE);
+
+                // check file existence
+			    if(!fileExists(archivePath)) {
+				    printf("no archive file\n");
+				    printf("implement creation\n");
+				    return 1;
+			    }
+
+                // count lines in file
+                int archiveLineCount = countLinesInFile(archivePath);
+
+                // display archived issues
+                showIssues(archivePath, archiveLineCount);
+                break;
+            }
+            else if(argv[2]) {
+                int idParsed = parseIssueId(argv[2]);    
+                if(!idParsed || idParsed > g_LineCount) {
+                    printf("Could not parse issue number");
+                    return 1;
+                }
+                
+                // TODO: implement function to read a specific line in the file
+                FILE* file = fopen(g_FullPath, "r");
+                if(!file) {
+                    printf("Could not open tracker file");
+                    return 1;
+                }
+                
+                char lineToShow[MAX_SIZE_LINE];
+                getLineById(file, idParsed, &lineToShow[0]);
+                printf("Line : %s\n", lineToShow);
+
+                // HACK: test display directly from line => works OK
+
+                displayIssueFromLine(lineToShow, 0);
+
+                /*
+                // BUG: memory error to fix
+                if(strcmp(lineToShow, "\n")) {
+                    Issue tempIssue = {0};
+                    lineToIssue(lineToShow, &tempIssue);
+                    displayIssue(tempIssue, 0);
+                }
+                */
+                return 0;
+
+            }
 			showIssues(g_FullPath, g_LineCount);
 			break;
 
@@ -141,8 +200,8 @@ int main(int argc, char** argv) {
 			break;
 
 		case MODE_CLOSE:	
-			
-			long issueNumber = atol(argv[2]);
+			// parse the issur number
+			long int issueNumber = atol(argv[2]);
 			if(!issueNumber) {
 				printf("Could not parse issue number.\n");
 				return 1;

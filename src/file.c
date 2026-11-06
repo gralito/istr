@@ -69,17 +69,16 @@ int countLinesInFile(char* path) {
 	return counter;
 }
 
-long getPositionInFile(FILE* file, long issueId) {
+long getPositionInFile(FILE* file, int issueId) {
 	
 	long position = 0;
 
 	for(int i = 0; i < issueId; i++) {
 		// hardcoded
-		char buffer[256];
+		char buffer[MAX_SIZE_LINE];
 		position = ftell(file);
 		fgets(buffer, sizeof(buffer), file);
 	}
-
 	return position;
 }
 
@@ -107,7 +106,7 @@ bool copyFileToArray(FILE* file, char** arrayOut, long nbLines) {
 }
 
 bool copyArrayToFile(char* path, char** array) {
-
+    // TODO: to implement
 	return true;
 }
 
@@ -119,3 +118,14 @@ bool emptyFile(char* path) {
 	return true;
 }
 
+bool getLineById(FILE* file, int lineNumber, char* lineOut) {
+    char buffer[MAX_SIZE_LINE];
+    int counter = 0;
+    while(fgets(buffer, sizeof(buffer), file) != NULL) {
+        if(++counter == lineNumber) {
+            snprintf(lineOut, MAX_SIZE_LINE, "%s", buffer);
+            return true;
+        }
+    }
+    return false;
+}
