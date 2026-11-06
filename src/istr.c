@@ -119,7 +119,7 @@ int main(int argc, char** argv) {
 			break;
 
 		// initialize a tracker
-		case MODE_INIT:		
+		case MODE_TRACK:		
 			// the repos must be tracker free.
 			if(!g_NoFile) {
 				printf("The directory already has a tracker.\n");
@@ -136,6 +136,21 @@ int main(int argc, char** argv) {
 			printf("Use 'istr add' to add an issue to the tracker.\n");
 			printf("To remove tracker, enter 'istr untrack'\n");
 			break;
+
+        // remove tracker file
+        case MODE_UNTRACK:
+            // TODO: prompt user's confirmation ?
+            // remove tracker & archive file
+            
+            // test files existence
+
+            if(remove(g_FullPath)) {
+                printf("Could not remove tracker file.\n");
+                return 1;
+            }
+            printf("Tracker file removed");
+
+            break;
 
 		// add a new issue to the tracker.
 		case MODE_ADD:

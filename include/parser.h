@@ -4,13 +4,14 @@
 
 	#define MODE_ERROR		0
 	#define MODE_SHOW		1
-	#define MODE_INIT		2
-	#define MODE_ADD		3
-	#define MODE_CLOSE		4
-	#define MODE_ARCHIVE	5
-	#define MODE_MANAGE		6
-	#define MODE_CLEAN		7
-	#define MODE_REMOVE		8
+	#define MODE_TRACK		2
+	#define MODE_UNTRACK	3
+	#define MODE_ADD		4
+	#define MODE_CLOSE  	5
+	#define MODE_ARCHIVE	6
+	#define MODE_MANAGE		7
+	#define MODE_CLEAN      8
+    #define MODE_REMOVE     9
 
 	#define FLAG_MANAGE_CONTENT		0
 	#define FLAG_MANAGE_PRIORITY	1

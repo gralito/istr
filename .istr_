@@ -1,0 +1,12 @@
+1 2 (feature) init => track + untrack to remove tracker file
+1 0 (v2) add date of opening, closing
+1 1 (feature) add resetFile function in file.c
+1 0 (feature) show : + <tag>, + <priority>, <issueId>
+1 0 (bug) handle compilation warnings
+0 2 (display) improve single issue display
+1 0 (documentation) write readme file
+1 2 (documentation) comment your code
+1 1 (clean) full refactor -- it's a mess !!!
+1 0 (feature) clear tag, priority, status when issue is archived
+1 0 (clean) clean archive
+1 1 (documentation) write 'istr help'

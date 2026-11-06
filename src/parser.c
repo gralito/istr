@@ -14,7 +14,8 @@ int parseMode(char* userInput) {
 	// get the mode from the first argument of the command line
 	// return 0 (MODE_ERROR) if no mode matches
 	if		(!strcmp(userInput, "show")) 	return MODE_SHOW;		// show all issues
-	else if	(!strcmp(userInput, "init")) 	return MODE_INIT;		// initialize a tracker
+	else if	(!strcmp(userInput, "track")) 	return MODE_TRACK;		// initialize a tracker
+    else if (!strcmp(userInput, "untrack")) return MODE_UNTRACK;    // delete tracker
 	else if	(!strcmp(userInput, "add")) 	return MODE_ADD;		// add an issue to the tracker
 	else if (!strcmp(userInput, "close")) 	return MODE_CLOSE;		// close an issue
 	else if (!strcmp(userInput, "clean"))	return MODE_CLEAN;		// remove all issues from current tracker
