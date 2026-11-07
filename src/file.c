@@ -1,29 +1,27 @@
+// file.c
+// contains tool functions to operate on files.
+
+// includes
 #include "../include/file.h"
 
 #include <stdio.h>			// printf
 #include <string.h>			// strcat
 #include <unistd.h>			// getcwd
 
+// definitions
+// TODO: move to a separate file containing all constants and config values
 #define MAX_SIZE_LINE		256
 
-bool processFullFileName(char** fullPathOut, char* fileName) {
-	// tracker file is an hidden file in the repository
-	*fullPathOut = getcwd(NULL, 0);	
-	if(*fullPathOut == NULL) return false;
-	
-	// append filename to working directory
-	strcat(*fullPathOut, fileName);
-	
-	return true;
-}
+// functions
 
-// this one or the previous one
-// pending tests
-bool processFilename(char* pathOut, char* fileName) {
-	pathOut = getcwd(NULL, 0);
+bool processFileName(char** pathOut, char* fileName) {
+	
+    // process working directory
+    *pathOut = getcwd(NULL, 0);
 	if(pathOut == NULL) return false;
 
-	strcat(pathOut, fileName);
+    // append specific filename to working directory
+	strcat(*pathOut, fileName);
 
 	return true;
 }
@@ -60,7 +58,7 @@ bool addLineToFile(char* path, char* line) {
 
 int countLinesInFile(char* path) {
 	FILE* file = fopen(path, "r");
-	if(!file) return false;
+	if(!file) return 0;
 	int counter = 0;
 	char buffer[MAX_SIZE_LINE];
 
@@ -110,6 +108,7 @@ bool copyArrayToFile(char* path, char** array) {
 	return true;
 }
 
+// reset a file content
 bool emptyFile(char* path) {
 
 	FILE* file = fopen(path, "w");
@@ -118,6 +117,7 @@ bool emptyFile(char* path) {
 	return true;
 }
 
+// store a line with a specific id in lineOut variable
 bool getLineById(FILE* file, int lineNumber, char* lineOut) {
     char buffer[MAX_SIZE_LINE];
     int counter = 0;

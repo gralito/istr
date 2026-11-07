@@ -35,7 +35,7 @@ int main(int argc, char** argv) {
     }
 
 	// process expected tracker file name
-	if(!processFullFileName(&g_FullPath, TRACKER_FILE)) {
+	if(!processFileName(&g_FullPath, TRACKER_FILE)) {
 		printf("Could not process tracker file name.\n");
 		return 1;
 	}
@@ -149,7 +149,7 @@ int main(int argc, char** argv) {
             else printf("Tracker file removed.\n");
 
             char* archivedPath;
-            if(!processFullFileName(&archivedPath, ARCHIVE_FILE)) {
+            if(!processFileName(&archivedPath, ARCHIVE_FILE)) {
                 printf("Could not process archive file name.\n");
                 return 1;
             }
