@@ -139,17 +139,23 @@ int main(int argc, char** argv) {
 
         // remove tracker file
         case MODE_UNTRACK:
-            // TODO: prompt user's confirmation ?
-            // remove tracker & archive file
-            
-            // test files existence
 
-            if(remove(g_FullPath)) {
-                printf("Could not remove tracker file.\n");
+            // TODO: prompt user's confirmation ?
+            printf("Warning : tracker and archive files will be permanently deleted.\n");
+
+
+            // remove tracker & archive file
+            if(remove(g_FullPath))  printf("Could not remove tracker file.\n");
+            else printf("Tracker file removed.\n");
+
+            char* archivedPath;
+            if(!processFullFileName(&archivedPath, ARCHIVE_FILE)) {
+                printf("Could not process archive file name.\n");
                 return 1;
             }
-            printf("Tracker file removed");
-
+            if(remove(archivedPath)) printf("Could not remove archive file.\n");
+            else printf("Archive file removed.\n");
+            
             break;
 
 		// add a new issue to the tracker.
@@ -428,6 +434,7 @@ int main(int argc, char** argv) {
 			copyFileToArray(file, tempArray1, g_LineCount);
 			fclose(file);	
 
+            // TODO: implement reset file
 			// reset tracker file
 			file = fopen(g_FullPath, "w");
 			if(!file) return 1;
