@@ -1,3 +1,4 @@
+#include <stdbool.h>
 #include "../include/file.h"		// processLocalIssueFileName, trackerFileExists
 #include "../include/issue.h"
 #include "../include/parser.h"
@@ -307,16 +308,8 @@ int main(int argc, char** argv) {
 				printf("Could not manage issue.\n");
 				return 1;
 			}
-
-			// modify issue
-
-			// change line
-			// copy file to array
-			// replace issue by updated one
-			// copy array to file
-
-			
 			break;
+
 		case MODE_CLEAN:
 			// clean the issue tracker
 			// file is emptied without possible way back.
@@ -342,6 +335,7 @@ int main(int argc, char** argv) {
 			strcpy(archivePath, getcwd(NULL, 0));
 			strcat(archivePath, ARCHIVE_FILE);
 
+            // TODO: include archive file creation into installation
 			if(!fileExists(archivePath)) {
 				printf("no archive file\n");
 				printf("implement creation\n");
@@ -361,7 +355,7 @@ int main(int argc, char** argv) {
 
 			// open tracker file and store issues
 			FILE* file = fopen(g_FullPath, "r");
-			copyFileToArray(file, tempArray, g_LineCount);
+			copyFileToArray(file, tempArray);
 			fclose(file);
 
 			// reset tracker file before copying
@@ -431,7 +425,7 @@ int main(int argc, char** argv) {
 
 			// open tracker file and store issues
 			file = fopen(g_FullPath, "r");
-			copyFileToArray(file, tempArray1, g_LineCount);
+			copyFileToArray(file, tempArray1);
 			fclose(file);	
 
             // TODO: implement reset file

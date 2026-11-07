@@ -1,13 +1,13 @@
-#include "../include/issue.h"
-#include "../include/ansi_colors.h"
-#include "../include/file.h"
-#include "../include/parser.h"
-
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
 #include <string.h>
+#include <stdbool.h>
 
+#include "../include/issue.h"
+#include "../include/ansi_colors.h"
+#include "../include/file.h"
+#include "../include/parser.h"
 
 
 bool issueToLine(Issue issue, char* dataOut, size_t size) {

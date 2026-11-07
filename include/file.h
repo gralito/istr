@@ -11,8 +11,8 @@
 	int countLinesInFile(char* path);
 	long getPositionInFile(FILE* file, int issueId);
 	bool changeLineCharacter(FILE* file, long position, char c);
-	bool copyFileToArray(FILE* file, char** arrayOut, long nbLines);
-	bool copyArrayToFile(char* path, char** array);
+	bool copyFileToArray(FILE* file, char** arrayOut);
+	// bool copyArrayToFile(char* path, char** array);
 	bool emptyFile(char* path);
     bool getLineById(FILE* file, int lineNumber, char* lineOut);
 

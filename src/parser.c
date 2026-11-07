@@ -1,9 +1,9 @@
-#include "../include/parser.h"
-#include "../include/issue.h"
-
-#include <stdio.h>
+#include <stdbool.h>
 #include <string.h>
 #include <stdlib.h>
+
+#include "../include/parser.h"
+#include "../include/issue.h"
 
 // move to another file
 #define MAX_SIZE_TAG	16

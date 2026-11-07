@@ -2,11 +2,12 @@
 // contains tool functions to operate on files.
 
 // includes
-#include "../include/file.h"
-
+#include <stdbool.h>
 #include <stdio.h>			// printf
 #include <string.h>			// strcat
 #include <unistd.h>			// getcwd
+
+#include "../include/file.h"
 
 // definitions
 // TODO: move to a separate file containing all constants and config values
@@ -34,6 +35,7 @@ bool fileExists(char* path) {
 	return true;
 }
 
+// TODO: rename as createFile - must also create archive file
 bool createTrackerFile(char* path) {
 
 	FILE* trackerFile = fopen(path, "w");
@@ -51,12 +53,12 @@ bool addLineToFile(char* path, char* line) {
 		fclose(file);
 		return false;
 	}
-
 	fclose(file);
 	return true;
 }
 
 int countLinesInFile(char* path) {
+
 	FILE* file = fopen(path, "r");
 	if(!file) return 0;
 	int counter = 0;
@@ -72,7 +74,6 @@ long getPositionInFile(FILE* file, int issueId) {
 	long position = 0;
 
 	for(int i = 0; i < issueId; i++) {
-		// hardcoded
 		char buffer[MAX_SIZE_LINE];
 		position = ftell(file);
 		fgets(buffer, sizeof(buffer), file);
@@ -89,24 +90,24 @@ bool changeLineCharacter(FILE* file, long position, char c) {
 	return true;
 }
 
-bool copyFileToArray(FILE* file, char** arrayOut, long nbLines) {
+bool copyFileToArray(FILE* file, char** arrayOut) {
 	
 	char buffer[MAX_SIZE_LINE];
 	int counter = 0;
-	// rewind(file);
+
 	while(fgets(buffer, sizeof(buffer), file) != NULL) {
-		// printf("ok");
 		snprintf(arrayOut[counter], MAX_SIZE_LINE, "%s", buffer);
 		counter += 1;
 	}
-
 	return true;
 }
 
+/*
 bool copyArrayToFile(char* path, char** array) {
     // TODO: to implement
 	return true;
 }
+*/
 
 // reset a file content
 bool emptyFile(char* path) {
