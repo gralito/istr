@@ -7,7 +7,6 @@ PREFIX ?= /usr/local
 INSTALL_DIR = $(PREFIX)/bin
 
 # Files
-TASK_FILE = $(HOME)/.issues
 TARGET_FILE = istr
 TARGET = $(BIN_DIR)/$(TARGET_FILE)
 
@@ -45,13 +44,10 @@ install: install_program clean	## Install program
 	
 # copying executable and storage file
 install_program: all 
-# 	@touch $(TASK_FILE)
-# 	@echo ".issues file created..."
 	@sudo install -m 755 $(TARGET) $(INSTALL_DIR)
 	@echo "compiled file copied in $(INSTALL_DIR)"
 
 uninstall:	## Uninstall program
-	@rm -f $(TASK_FILE)
 	@sudo rm -f $(INSTALL_DIR)/$(TARGET_FILE)
 	@echo "Uninstall completed..."
 
