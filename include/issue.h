@@ -4,6 +4,7 @@
 
 	#include <stddef.h>
 	#include <stdio.h>
+    #include <stdbool.h>
 
 	// priority levels
 	#define PRIORITY_LOW		0

@@ -2,6 +2,7 @@
 #include "../include/file.h"		// processLocalIssueFileName, trackerFileExists
 #include "../include/issue.h"
 #include "../include/parser.h"
+#include "../include/utils.h"
 
 #include <stdio.h>          		// printf
 #include <stdlib.h>					// malloc, free
@@ -99,20 +100,8 @@ int main(int argc, char** argv) {
                 
                 char lineToShow[MAX_SIZE_LINE];
                 getLineById(file, idParsed, &lineToShow[0]);
-                printf("Line : %s\n", lineToShow);
-
-                // HACK: test display directly from line => works OK
-
                 displayIssueFromLine(lineToShow, 0);
 
-                /*
-                // BUG: memory error to fix
-                if(strcmp(lineToShow, "\n")) {
-                    Issue tempIssue = {0};
-                    lineToIssue(lineToShow, &tempIssue);
-                    displayIssue(tempIssue, 0);
-                }
-                */
                 return 0;
 
             }
@@ -132,13 +121,15 @@ int main(int argc, char** argv) {
 				printf("Could not create tracker file.\n");
 				return 1;
 			}
+            // TODO: create archive file
 
 			printf("Tracker file created.\n");
 			printf("Use 'istr add' to add an issue to the tracker.\n");
 			printf("To remove tracker, enter 'istr untrack'\n");
 			break;
 
-        // remove tracker file
+        // tracker and archive files are removed.
+        // user is prompted because files removal cannot be undone.
         case MODE_UNTRACK:
 
             // TODO: prompt user's confirmation ?
@@ -343,15 +334,11 @@ int main(int argc, char** argv) {
 			}
 
 			// allocate memory for an array of strings to store issues
-			char** tempArray = (char**)malloc(g_LineCount * sizeof(*tempArray));
-			if(!tempArray) return 1;
-			for(int i = 0; i < g_LineCount; i++) {
-				tempArray[i] = malloc(MAX_SIZE_LINE * sizeof(tempArray[i]));
-				if(!tempArray[i]) {
-					free(tempArray);
-					return 1;
-				}
-			}
+            char** tempArray = createStringArray(g_LineCount, MAX_SIZE_LINE);
+            if(!tempArray) {
+                printf("Could not create array");
+                return 1;
+            }
 
 			// open tracker file and store issues
 			FILE* file = fopen(g_FullPath, "r");
@@ -368,14 +355,11 @@ int main(int argc, char** argv) {
 				// and open issues in .istr file (this file is reset)
 				for(int i = 0; i < g_LineCount; i++) {
 					if(tempArray[i][0] == '0') {
-						printf("closed\n");
 						if(!addLineToFile(archivePath, tempArray[i])) return 1;
 					}
 					else if(tempArray[i][0] == '1') {
-						printf("open\n");
 						if(!addLineToFile(g_FullPath, tempArray[i])) return 1;
 					}
-					printf("array[%d] : %s", i, tempArray[i]);
 				}
 			}
 			else if(argc > 2) {
@@ -393,10 +377,7 @@ int main(int argc, char** argv) {
 					}
 				}
 			}
-
-			// deallocate memory
-			for(int i = 0; i < g_LineCount; i++) free(tempArray[i]);
-			free(tempArray);
+            deleteStringArray(tempArray, g_LineCount);
 			break;
 		
 		case MODE_REMOVE:
@@ -413,15 +394,11 @@ int main(int argc, char** argv) {
 
 			// get issues into array
 			// allocate memory for an array of strings to store issues
-			char** tempArray1 = (char**)malloc(g_LineCount * sizeof(*tempArray1));
-			if(!tempArray1) return 1;
-			for(int i = 0; i < g_LineCount; i++) {
-				tempArray1[i] = malloc(MAX_SIZE_LINE * sizeof(tempArray1[i]));
-				if(!tempArray1[i]) {
-					free(tempArray1);
-					return 1;
-				}
-			}
+            char** tempArray1 = createStringArray(g_LineCount, MAX_SIZE_LINE);
+            if(!tempArray1) {
+                printf("Could not create array");
+                return 1;
+            }
 
 			// open tracker file and store issues
 			file = fopen(g_FullPath, "r");
@@ -442,9 +419,7 @@ int main(int argc, char** argv) {
 			}
 
 			// deallocate memory
-			for(int i = 0; i < g_LineCount; i++) free(tempArray1[i]);
-			free(tempArray1);
-
+            deleteStringArray(tempArray1, g_LineCount);
 			break;
 	}			
 

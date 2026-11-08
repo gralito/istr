@@ -11,6 +11,7 @@
 
 
 bool issueToLine(Issue issue, char* dataOut, size_t size) {
+
 	int count = snprintf(dataOut, size, "%d %d (%s) %s\n", issue.status, issue.priority, issue.tag, issue.content);
 	if(count == -1)		return false;
 	if(count >= size)	printf("Warning : content is too long, will be truncated.\n");
