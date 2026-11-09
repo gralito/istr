@@ -14,12 +14,13 @@
 // global variables
 int g_NoFile;			// set to 0 if a tracker file exists in current directory.
 int g_LineCount;		// number of entries in tracker file.
+// TODO: refactor : char g_TrackerPath[MAX_PATH]
 char* g_FullPath;		// complete path to the tracker file.
 
 
 int main(int argc, char** argv) {	
 
-	// if no argument is provided
+    // if no argument is provided
     // displays a message and leaves the program.
     if(argc < 2) {
         printf("Command requires at least one argument.\n");
