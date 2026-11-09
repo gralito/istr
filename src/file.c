@@ -8,10 +8,8 @@
 #include <unistd.h>			// getcwd
 
 #include "../include/file.h"
+#include "../include/defs.h"
 
-// definitions
-// TODO: move to a separate file containing all constants and config values
-#define MAX_SIZE_LINE		256
 
 // functions
 
@@ -35,12 +33,11 @@ bool fileExists(char* path) {
 	return true;
 }
 
-// TODO: rename as createFile - must also create archive file
-bool createTrackerFile(char* path) {
+bool createFile(char* path) {
 
-	FILE* trackerFile = fopen(path, "w");
-	if(!trackerFile) return false;
-	fclose(trackerFile);
+	FILE* file = fopen(path, "w");
+	if(!file) return false;
+	fclose(file);
 	return true;
 }
 

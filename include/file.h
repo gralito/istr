@@ -6,7 +6,7 @@
 
 	bool processFileName(char** pathOut, char* fileName);
 	bool fileExists(char* path);
-	bool createTrackerFile(char* path);
+	bool createFile(char* path);
 	bool addLineToFile(char* path, char* line);
 	int countLinesInFile(char* path);
 	long getPositionInFile(FILE* file, int issueId);
