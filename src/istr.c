@@ -1,24 +1,15 @@
 #include <stdbool.h>
-#include "../include/file.h"		// processLocalIssueFileName, trackerFileExists
-#include "../include/issue.h"
-#include "../include/parser.h"
-#include "../include/utils.h"
-
 #include <stdio.h>          		// printf
 #include <stdlib.h>					// malloc, free
 #include <string.h>					// strlen, strcpy
 #include <unistd.h>					// getcwd
 
-// default values
-#define DEFAULT_STATUS		1			// status : OPEN
-#define DEFAULT_TAG			"none\0"
-#define DEFAULT_PRIORITY	0			// priority : LOW
+#include "../include/file.h"
+#include "../include/issue.h"
+#include "../include/parser.h"
+#include "../include/utils.h"
+#include "../include/defs.h"
 
-// file names
-#define TRACKER_FILE		"/.istr"
-#define ARCHIVE_FILE		"/.istr-archive"
-
-#define MAX_PATH 			256
 
 // global variables
 int g_NoFile;			// set to 0 if a tracker file exists in current directory.
@@ -29,7 +20,7 @@ char* g_FullPath;		// complete path to the tracker file.
 int main(int argc, char** argv) {	
 
 	// if no argument is provided
-    // displays a message and simply leaves the program.
+    // displays a message and leaves the program.
     if(argc < 2) {
         printf("Command requires at least one argument.\n");
         printf("See 'istr help' for further information.\n");
@@ -43,9 +34,10 @@ int main(int argc, char** argv) {
 	}
 
     // check if there is a tracker file in the current directory
+    // if so, it means that a tracker is initialized
 	// and set global variable according to the result.
 	g_NoFile = (!fileExists(g_FullPath));
-	g_LineCount = countLinesInFile(g_FullPath);
+	if(g_NoFile)    g_LineCount = countLinesInFile(g_FullPath);
     
 
 	int userMode = parseMode(argv[1]);
@@ -77,13 +69,14 @@ int main(int argc, char** argv) {
 				    return 1;
 			    }
 
-                // count lines in file
+                // count lines in archive file
                 int archiveLineCount = countLinesInFile(archivePath);
 
                 // display archived issues
                 showIssues(archivePath, archiveLineCount);
                 break;
             }
+            // an issue id may have been provided
             else if(argv[2]) {
                 int idParsed = parseIssueId(argv[2]);    
                 if(!idParsed || idParsed > g_LineCount) {
@@ -91,7 +84,6 @@ int main(int argc, char** argv) {
                     return 1;
                 }
                 
-                // TODO: implement function to read a specific line in the file
                 FILE* file = fopen(g_FullPath, "r");
                 if(!file) {
                     printf("Could not open tracker file");
@@ -105,6 +97,7 @@ int main(int argc, char** argv) {
                 return 0;
 
             }
+            // 'istr show' displays all current unarchived issues.
 			showIssues(g_FullPath, g_LineCount);
 			break;
 
@@ -115,17 +108,27 @@ int main(int argc, char** argv) {
 				printf("The directory already has a tracker.\n");
 				return 1;
 			}
-
+            
 			// create a tracker file
-			if(!createTrackerFile(g_FullPath)) {
+			if(!createFile(g_FullPath)) {
 				printf("Could not create tracker file.\n");
 				return 1;
 			}
-            // TODO: create archive file
-
 			printf("Tracker file created.\n");
+
+
+            // build archive file name
+		    char g_ArchivePath[MAX_PATH];
+		    strcpy(g_ArchivePath, getcwd(NULL, 0));
+		    strcat(g_ArchivePath, ARCHIVE_FILE);
+
+            // create archive file
+            if(!createFile(g_ArchivePath)) {
+                printf("Could not create archive file.\n");
+                return 1;
+            }
+
 			printf("Use 'istr add' to add an issue to the tracker.\n");
-			printf("To remove tracker, enter 'istr untrack'\n");
 			break;
 
         // tracker and archive files are removed.
