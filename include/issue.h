@@ -6,23 +6,7 @@
 	#include <stdio.h>
     #include <stdbool.h>
 
-	// priority levels
-	#define PRIORITY_LOW		0
-	#define PRIORITY_MEDIUM		1
-	#define PRIORITY_HIGH		2
-
-	// issue status
-	#define STATUS_CLOSED		0
-	#define STATUS_OPEN			1
-
-	// archive mode
-	#define ARCHIVE_ALL			0
-	#define ARCHIVE_SINGLE		1
-
-	// max values
-	#define MAX_SIZE_LINE		256
-	#define MAX_SIZE_CONTENT	240
-	#define MAX_SIZE_TAG		16
+    #include "./defs.h"
 
 	typedef struct {
 		// long id;
