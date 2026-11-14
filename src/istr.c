@@ -109,19 +109,6 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 			printf("Tracker file created.\n");
-
-
-            // build archive file name
-		    char g_ArchivePath[MAX_PATH];
-		    strcpy(g_ArchivePath, getcwd(NULL, 0));
-		    strcat(g_ArchivePath, ARCHIVE_FILE);
-
-            // create archive file
-            if(!createFile(g_ArchivePath)) {
-                printf("Could not create archive file.\n");
-                return 1;
-            }
-
 			printf("Use 'istr add' to add an issue to the tracker.\n");
 			break;
 
@@ -132,18 +119,10 @@ int main(int argc, char** argv) {
             // TODO: prompt user's confirmation ?
             printf("Warning : tracker and archive files will be permanently deleted.\n");
 
-
             // remove tracker & archive file
             if(remove(&g_TrackerPath[0]))  printf("Could not remove tracker file.\n");
             else printf("Tracker file removed.\n");
 
-            if(!*g_ArchivePath) {
-                printf("Could not process archive file name.\n");
-                return 1;
-            }
-            if(remove(g_ArchivePath)) printf("Could not remove archive file.\n");
-            else printf("Archive file removed.\n");
-            
             break;
 
 		// add a new issue to the tracker.
@@ -312,70 +291,6 @@ int main(int argc, char** argv) {
 			printf("Tracker was successfully cleaned.");
 			break;
 
-		case MODE_ARCHIVE:
-			// copy closed issues into .istr-archive file in the same directory
-			// 2 options : 	istr archive			=> archive all
-			// 				istr archive <issueId>	=> archive a single issue
-
-			// process archive file name and check file existence
-			char archivePath[MAX_PATH];
-			strcpy(archivePath, getcwd(NULL, 0));
-			strcat(archivePath, ARCHIVE_FILE);
-
-            // TODO: include archive file creation into installation
-			if(!fileExists(archivePath)) {
-				printf("no archive file\n");
-				printf("implement creation\n");
-				return 1;
-			}
-
-			// allocate memory for an array of strings to store issues
-            char** tempArray = createStringArray(g_LineCount, MAX_SIZE_LINE);
-            if(!tempArray) {
-                printf("Could not create array");
-                return 1;
-            }
-
-			// open tracker file and store issues
-			FILE* file = fopen(&g_TrackerPath[0], "r");
-			copyFileToArray(file, tempArray);
-			fclose(file);
-
-			// reset tracker file before copying
-			file = fopen(&g_TrackerPath[0], "w");
-			if(!file) return 1;
-			fclose(file);
-
-			if(argc == 2) {
-				// copy all closed issues into .istr-archive
-				// and open issues in .istr file (this file is reset)
-				for(int i = 0; i < g_LineCount; i++) {
-					if(tempArray[i][0] == '0') {
-						if(!addLineToFile(archivePath, tempArray[i])) return 1;
-					}
-					else if(tempArray[i][0] == '1') {
-						if(!addLineToFile(&g_TrackerPath[0], tempArray[i])) return 1;
-					}
-				}
-			}
-			else if(argc > 2) {
-				long issueNum = atol(argv[2]);
-				if(!issueNum) {
-					printf("Issue number must be an integer");
-					return 1;
-				}
-				for(int i = 0; i < g_LineCount; i++) {
-					if(i == issueNum - 1) {
-						if(!addLineToFile(&archivePath[0], tempArray[i])) return 1;
-					}
-					else {
-						if(!addLineToFile(&g_TrackerPath[0], tempArray[i])) return 1;
-					}
-				}
-			}
-            deleteStringArray(tempArray, g_LineCount);
-			break;
-		
 		case MODE_REMOVE:
 			printf("mode remove\n");
 
@@ -397,7 +312,7 @@ int main(int argc, char** argv) {
             }
 
 			// open tracker file and store issues
-			file = fopen(&g_TrackerPath[0], "r");
+			FILE* file = fopen(&g_TrackerPath[0], "r");
 			copyFileToArray(file, tempArray1);
 			fclose(file);	
 
