@@ -12,24 +12,25 @@
 
 
 // functions
-
-bool processFileName(char** pathOut, char* fileName) {
+// TODO: function must retrurn a char*
+bool processFileName(char* fileName, char** pathOut) {
 	
     // process working directory
     *pathOut = getcwd(NULL, 0);
-	if(pathOut == NULL) return false;
+    if(*pathOut == NULL) return false;
 
     // append specific filename to working directory
 	strcat(*pathOut, fileName);
-
-	return true;
+    return true;
 }
 
 bool fileExists(char* path) {
-
-	FILE* istrFile = fopen(path, "r");
-	if(!istrFile) return false;
-	fclose(istrFile);
+    
+    printf("path : %s\n", path);
+	FILE* file = fopen(&path[0], "r");
+	if(!file) return false;
+    printf("fopen ok\n");
+	fclose(file);
 	return true;
 }
 

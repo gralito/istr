@@ -14,8 +14,6 @@
 // global variables
 int g_NoFile;			// set to 0 if a tracker file exists in current directory.
 int g_LineCount;		// number of entries in tracker file.
-// TODO: refactor : char g_TrackerPath[MAX_PATH]
-char* g_FullPath;		// complete path to the tracker file.
 
 
 int main(int argc, char** argv) {	
@@ -28,53 +26,48 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-	// process expected tracker file name
-	if(!processFileName(&g_FullPath, TRACKER_FILE)) {
-		printf("Could not process tracker file name.\n");
-		return 1;
-	}
+    // process paths (tracker & archive file)
+    // tracker file
+    char* g_TrackerPath = getcwd(NULL, 0);
+    strcat(g_TrackerPath, TRACKER_FILE);
+    printf("tracker path : %s\n", g_TrackerPath);
 
-    // check if there is a tracker file in the current directory
-    // if so, it means that a tracker is initialized
-	// and set global variable according to the result.
-	g_NoFile = (!fileExists(g_FullPath));
-	if(g_NoFile)    g_LineCount = countLinesInFile(g_FullPath);
-    
-
-	int userMode = parseMode(argv[1]);
-	switch(userMode) {
+    switch(parseMode(argv[1])) {
 		// no mode valid mode was returned
 		case MODE_ERROR:	printf("Unknown command : %s\n", argv[1]);
 							break;
 
 		// show all issues in the current repo.
 		case MODE_SHOW:		
-			if(g_NoFile) {
+            // BUG: malloc corrupted top size during file exists
+			if(!fileExists(g_TrackerPath)) {
 				printf("A tracker must be initialized.\n");
 				printf("Use 'istr init' to create a tracker file.\n");
 				return 1;
 			}
+            // printf(" tracker file exist");
 
             // check show archive mode
             if(argc > 2 && !strcmp(argv[2], "archive")) {
-
-                // build archive file name
-			    char archivePath[MAX_PATH];
-			    strcpy(archivePath, getcwd(NULL, 0));
-			    strcat(archivePath, ARCHIVE_FILE);
-
+                
+                // archive file
+                char* g_ArchivePath = getcwd(NULL, 0);
+                printf("partial path : %s\n", g_ArchivePath);
+                strcat(g_ArchivePath, ARCHIVE_FILE);
+                printf("archive : %s\n", g_ArchivePath);
+                
                 // check file existence
-			    if(!fileExists(archivePath)) {
+			    if(!fileExists(g_ArchivePath)) {
 				    printf("no archive file\n");
 				    printf("implement creation\n");
 				    return 1;
 			    }
 
                 // count lines in archive file
-                int archiveLineCount = countLinesInFile(archivePath);
+                int archiveLineCount = countLinesInFile(g_ArchivePath);
 
                 // display archived issues
-                showIssues(archivePath, archiveLineCount);
+                showIssues(g_ArchivePath, archiveLineCount);
                 break;
             }
             // an issue id may have been provided
@@ -85,7 +78,7 @@ int main(int argc, char** argv) {
                     return 1;
                 }
                 
-                FILE* file = fopen(g_FullPath, "r");
+                FILE* file = fopen(&g_TrackerPath[0], "r");
                 if(!file) {
                     printf("Could not open tracker file");
                     return 1;
@@ -99,7 +92,7 @@ int main(int argc, char** argv) {
 
             }
             // 'istr show' displays all current unarchived issues.
-			showIssues(g_FullPath, g_LineCount);
+			showIssues(&g_TrackerPath[0], g_LineCount);
 			break;
 
 		// initialize a tracker
@@ -111,7 +104,7 @@ int main(int argc, char** argv) {
 			}
             
 			// create a tracker file
-			if(!createFile(g_FullPath)) {
+			if(!createFile(&g_TrackerPath[0])) {
 				printf("Could not create tracker file.\n");
 				return 1;
 			}
@@ -141,15 +134,14 @@ int main(int argc, char** argv) {
 
 
             // remove tracker & archive file
-            if(remove(g_FullPath))  printf("Could not remove tracker file.\n");
+            if(remove(&g_TrackerPath[0]))  printf("Could not remove tracker file.\n");
             else printf("Tracker file removed.\n");
 
-            char* archivedPath;
-            if(!processFileName(&archivedPath, ARCHIVE_FILE)) {
+            if(!*g_ArchivePath) {
                 printf("Could not process archive file name.\n");
                 return 1;
             }
-            if(remove(archivedPath)) printf("Could not remove archive file.\n");
+            if(remove(g_ArchivePath)) printf("Could not remove archive file.\n");
             else printf("Archive file removed.\n");
             
             break;
@@ -206,14 +198,14 @@ int main(int argc, char** argv) {
 			snprintf(line, MAX_SIZE_LINE, "%d %d (%s) %s\n", status, priority, tag, argv[2]);
 			
 			// add the processed line to the tracker
-			if(!addLineToFile(g_FullPath, line)) {
+			if(!addLineToFile(&g_TrackerPath[0], line)) {
 				printf("Could not add issue to tracker file.\n");
 				return 1;
 			}
 			printf("New issue successfully added to tracker.\n");
 			// displayIssue(newIssue, 0);
 			g_LineCount += 1;
-			showIssues(g_FullPath, g_LineCount);
+			showIssues(&g_TrackerPath[0], g_LineCount);
 			break;
 
 		case MODE_CLOSE:	
@@ -224,7 +216,7 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 
-			if(!closeIssue(g_FullPath, issueNumber)) {
+			if(!closeIssue(&g_TrackerPath[0], issueNumber)) {
 				printf("Could not close issue.\n");
 				return 1;
 			}
@@ -299,7 +291,7 @@ int main(int argc, char** argv) {
 					printf("Could not parse flag.\n");
 					return -1;
 			}
-			if(!manageIssue(g_FullPath, g_LineCount, flag, &value[0], issueId)) {
+			if(!manageIssue(&g_TrackerPath[0], g_LineCount, flag, &value[0], issueId)) {
 				printf("Could not manage issue.\n");
 				return 1;
 			}
@@ -313,7 +305,7 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 			
-			if(!emptyFile(g_FullPath)) {
+			if(!emptyFile(&g_TrackerPath[0])) {
 				printf("Could not reset tracker file.\n");
 				return 1;
 			}
@@ -345,12 +337,12 @@ int main(int argc, char** argv) {
             }
 
 			// open tracker file and store issues
-			FILE* file = fopen(g_FullPath, "r");
+			FILE* file = fopen(&g_TrackerPath[0], "r");
 			copyFileToArray(file, tempArray);
 			fclose(file);
 
 			// reset tracker file before copying
-			file = fopen(g_FullPath, "w");
+			file = fopen(&g_TrackerPath[0], "w");
 			if(!file) return 1;
 			fclose(file);
 
@@ -362,7 +354,7 @@ int main(int argc, char** argv) {
 						if(!addLineToFile(archivePath, tempArray[i])) return 1;
 					}
 					else if(tempArray[i][0] == '1') {
-						if(!addLineToFile(g_FullPath, tempArray[i])) return 1;
+						if(!addLineToFile(&g_TrackerPath[0], tempArray[i])) return 1;
 					}
 				}
 			}
@@ -374,10 +366,10 @@ int main(int argc, char** argv) {
 				}
 				for(int i = 0; i < g_LineCount; i++) {
 					if(i == issueNum - 1) {
-						if(!addLineToFile(archivePath, tempArray[i])) return 1;
+						if(!addLineToFile(&archivePath[0], tempArray[i])) return 1;
 					}
 					else {
-						if(!addLineToFile(g_FullPath, tempArray[i])) return 1;
+						if(!addLineToFile(&g_TrackerPath[0], tempArray[i])) return 1;
 					}
 				}
 			}
@@ -405,20 +397,20 @@ int main(int argc, char** argv) {
             }
 
 			// open tracker file and store issues
-			file = fopen(g_FullPath, "r");
+			file = fopen(&g_TrackerPath[0], "r");
 			copyFileToArray(file, tempArray1);
 			fclose(file);	
 
             // TODO: implement reset file
 			// reset tracker file
-			file = fopen(g_FullPath, "w");
+			file = fopen(&g_TrackerPath[0], "w");
 			if(!file) return 1;
 			fclose(file);
 
 			// recopy array into file by skipping issue #issueId
 			for(int i = 0; i < g_LineCount; i++) {
 				if(i != issueId1 - 1) {
-					if(!addLineToFile(g_FullPath, tempArray1[i])) return 1;
+					if(!addLineToFile(&g_TrackerPath[0], tempArray1[i])) return 1;
 				}
 			}
 

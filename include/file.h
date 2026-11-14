@@ -4,7 +4,8 @@
 
 	#include <stdio.h>
 
-	bool processFileName(char** pathOut, char* fileName);
+// TODO: function must retrurn a char*
+	bool processFileName(char* fileName, char** pathOut);
 	bool fileExists(char* path);
 	bool createFile(char* path);
 	bool addLineToFile(char* path, char* line);
