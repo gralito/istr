@@ -1,6 +1,5 @@
 #include <stdbool.h>
 #include <stdio.h>          		// printf
-#include <stdlib.h>					// malloc, free
 #include <string.h>					// strlen, strcpy
 #include <unistd.h>					// getcwd
 
@@ -12,7 +11,7 @@
 
 
 // global variables
-int g_NoFile;			// set to 0 if a tracker file exists in current directory.
+bool g_NoFile;			// set to 0 if a tracker file exists in current directory.
 int g_LineCount;		// number of entries in tracker file.
 
 
@@ -26,11 +25,16 @@ int main(int argc, char** argv) {
         return 1;
     }
 
-    // process paths (tracker & archive file)
-    // tracker file
+    // process paths (tracker file)
     char* g_TrackerPath = getcwd(NULL, 0);
     strcat(g_TrackerPath, TRACKER_FILE);
     printf("tracker path : %s\n", g_TrackerPath);
+
+    // check if a tracker file already exists
+    g_NoFile = !fileExists(g_TrackerPath);
+
+    // count actual number of issues
+    g_LineCount = countLinesInFile(g_TrackerPath);
 
     switch(parseMode(argv[1])) {
 		// no mode valid mode was returned
@@ -39,39 +43,14 @@ int main(int argc, char** argv) {
 
 		// show all issues in the current repo.
 		case MODE_SHOW:		
-            // BUG: malloc corrupted top size during file exists
-			if(!fileExists(g_TrackerPath)) {
+			if(g_NoFile) {
 				printf("A tracker must be initialized.\n");
-				printf("Use 'istr init' to create a tracker file.\n");
+				printf("Use 'istr track' to create a tracker file.\n");
 				return 1;
 			}
-            // printf(" tracker file exist");
 
-            // check show archive mode
-            if(argc > 2 && !strcmp(argv[2], "archive")) {
-                
-                // archive file
-                char* g_ArchivePath = getcwd(NULL, 0);
-                printf("partial path : %s\n", g_ArchivePath);
-                strcat(g_ArchivePath, ARCHIVE_FILE);
-                printf("archive : %s\n", g_ArchivePath);
-                
-                // check file existence
-			    if(!fileExists(g_ArchivePath)) {
-				    printf("no archive file\n");
-				    printf("implement creation\n");
-				    return 1;
-			    }
-
-                // count lines in archive file
-                int archiveLineCount = countLinesInFile(g_ArchivePath);
-
-                // display archived issues
-                showIssues(g_ArchivePath, archiveLineCount);
-                break;
-            }
             // an issue id may have been provided
-            else if(argv[2]) {
+            if(argv[2]) {
                 int idParsed = parseIssueId(argv[2]);    
                 if(!idParsed || idParsed > g_LineCount) {
                     printf("Could not parse issue number");
@@ -89,10 +68,13 @@ int main(int argc, char** argv) {
                 displayIssueFromLine(lineToShow, 0);
 
                 return 0;
-
             }
-            // 'istr show' displays all current unarchived issues.
-			showIssues(&g_TrackerPath[0], g_LineCount);
+
+            // 'istr show' displays all current issues.
+			if(!showIssues(&g_TrackerPath[0], g_LineCount)) {
+                printf("Could not display issues.\n");
+                return 1;
+            }
 			break;
 
 		// initialize a tracker

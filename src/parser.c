@@ -19,7 +19,6 @@ int parseMode(char* userInput) {
 	else if	(!strcmp(userInput, "add")) 	return MODE_ADD;		// add an issue to the tracker
 	else if (!strcmp(userInput, "close")) 	return MODE_CLOSE;		// close an issue
 	else if (!strcmp(userInput, "clean"))	return MODE_CLEAN;		// remove all issues from current tracker
-	else if (!strcmp(userInput, "archive"))	return MODE_ARCHIVE;	// archive one or more closed issues
 	else if (!strcmp(userInput, "manage")) 	return MODE_MANAGE;		// modify an issue
 	else if (!strcmp(userInput, "remove")) 	return MODE_REMOVE;		// remove an issue
 	else									return MODE_ERROR;		// no relevant mode was parsed
