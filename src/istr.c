@@ -35,13 +35,6 @@ int main(int argc, char** argv) {
     // count actual number of issues
     g_LineCount = countLinesInFile(g_TrackerPath);
 
-    /*
-    // archive file (save for later)
-    char* g_ArchivePath = getcwd(NULL, 0);
-    strcat(g_ArchivePath, ARCHIVE_FILE);
-    printf("archive path : %s\n", g_ArchivePath);
-    */
-
     switch(parseMode(argv[1])) {
 		// no mode valid mode was returned
 		case MODE_ERROR:	printf("Unknown command : %s\n", argv[1]);
@@ -123,7 +116,6 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 
-            // new version of issue adding
             // command is 'istr add' then user is prompted
             // for tag, priority and content
             
@@ -158,45 +150,6 @@ int main(int argc, char** argv) {
             }
             content[strlen(content) - 1] = '\0';
             printf("Content : %s\n", content);
-			/*
-			// check if a second argument (issue content) was provided
-			if(!argv[2]) {
-				printf("You must provide a content.\n");
-				printf("Format is 'istr add \"<issue content>\".");
-				return 1;
-			}
-			
-			// set default values
-			int status = DEFAULT_STATUS;
-			int priority = DEFAULT_PRIORITY;
-			char tag[16] = DEFAULT_TAG;
-
-			// process optional args
-			// -p priority 	(L/M/H)
-			// -t tag		"<tag>"
-			// parse optional flags -> flag + value
-			if(argc > 3) {		// means a flag and a value
-				if(argv[3][0] != '-') {
-					printf("%s is not a valid flag.\n", argv[3]);
-					return 1;
-				}
-				if(!parseOptionalArgs(argv[3][1], argv[4], &priority, &tag[0])) {
-					printf("Could not parse optional argument.\n");
-					return 1;
-				}
-			}
-
-			if(argc > 5) {		// means a second pair flag/value
-				if(argv[5][0] != '-') {
-					printf("%s is not a valid flag.\n", argv[5]);
-					return 1;
-				}
-				if(!parseOptionalArgs(argv[5][1], argv[6], &priority, &tag[0])) {
-					printf("Could not parse optional argument.\n");
-					return 1;
-				}
-			}
-            */
 
 			// the user input is directly parsed into a line to append to the file.
 			char line[MAX_SIZE_LINE];
@@ -348,7 +301,6 @@ int main(int argc, char** argv) {
 			copyFileToArray(file, tempArray1);
 			fclose(file);	
 
-            // TODO: implement reset file
 			// reset tracker file
 			file = fopen(&g_TrackerPath[0], "w");
 			if(!file) return 1;
