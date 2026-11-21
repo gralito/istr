@@ -32,9 +32,15 @@ int main(int argc, char** argv) {
 
     // check if a tracker file already exists
     g_NoFile = !fileExists(g_TrackerPath);
-
     // count actual number of issues
     g_LineCount = countLinesInFile(g_TrackerPath);
+
+    /*
+    // archive file (save for later)
+    char* g_ArchivePath = getcwd(NULL, 0);
+    strcat(g_ArchivePath, ARCHIVE_FILE);
+    printf("archive path : %s\n", g_ArchivePath);
+    */
 
     switch(parseMode(argv[1])) {
 		// no mode valid mode was returned
@@ -49,8 +55,9 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 
+            // show a specific issue
             // an issue id may have been provided
-            if(argv[2]) {
+            if(argc > 2) {
                 int idParsed = parseIssueId(argv[2]);    
                 if(!idParsed || idParsed > g_LineCount) {
                     printf("Could not parse issue number");
@@ -71,7 +78,7 @@ int main(int argc, char** argv) {
             }
 
             // 'istr show' displays all current issues.
-			if(!showIssues(&g_TrackerPath[0], g_LineCount)) {
+			if(!showIssues(g_TrackerPath, g_LineCount)) {
                 printf("Could not display issues.\n");
                 return 1;
             }
@@ -94,14 +101,14 @@ int main(int argc, char** argv) {
 			printf("Use 'istr add' to add an issue to the tracker.\n");
 			break;
 
-        // tracker and archive files are removed.
+        // tracker file is removed.
         // user is prompted because files removal cannot be undone.
         case MODE_UNTRACK:
 
             // TODO: prompt user's confirmation ?
             printf("Warning : tracker and archive files will be permanently deleted.\n");
 
-            // remove tracker & archive file
+            // remove tracker file
             if(remove(&g_TrackerPath[0]))  printf("Could not remove tracker file.\n");
             else printf("Tracker file removed.\n");
 
@@ -115,7 +122,43 @@ int main(int argc, char** argv) {
 				printf("Use 'istr init' to create a tracker file.\n");
 				return 1;
 			}
-			
+
+            // new version of issue adding
+            // command is 'istr add' then user is prompted
+            // for tag, priority and content
+            
+            int status = DEFAULT_STATUS;
+            int priority = DEFAULT_PRIORITY;
+            char* tag = malloc(MAX_SIZE_TAG * sizeof(char));
+            char* content = malloc(MAX_SIZE_CONTENT * sizeof(char));
+
+            // prompt priority (high, medium, low)
+            printf("Priority : \n(high, medium, low)\n >> ");
+            char* priorityInput = malloc(7 * sizeof priorityInput);
+            if(!fgets(priorityInput, 7, stdin)) {
+                printf("Could not read priority");
+                return 1;
+            }
+            priorityInput[strlen(priorityInput) - 1] = '\0';    // remove the '\n' at the end of the input
+            priority = parsePriority(priorityInput);
+
+            // prompt tag
+            printf("Tag :\n >> ");
+
+            if(!fgets(tag, MAX_SIZE_TAG, stdin)) {
+                printf("Could not read tag.\n");
+                return 1;
+            }
+            tag[strlen(tag) - 1] = '\0';
+            printf("size : %zu\n", strlen(tag));
+            puts("Content :");
+            if(!fgets(content, MAX_SIZE_CONTENT, stdin)) {
+                printf("Could not read content.\n");
+                return 1;
+            }
+            content[strlen(content) - 1] = '\0';
+            printf("Content : %s\n", content);
+			/*
 			// check if a second argument (issue content) was provided
 			if(!argv[2]) {
 				printf("You must provide a content.\n");
@@ -153,21 +196,28 @@ int main(int argc, char** argv) {
 					return 1;
 				}
 			}
+            */
 
 			// the user input is directly parsed into a line to append to the file.
 			char line[MAX_SIZE_LINE];
-			snprintf(line, MAX_SIZE_LINE, "%d %d (%s) %s\n", status, priority, tag, argv[2]);
-			
+			snprintf(line, MAX_SIZE_LINE, "%d %d (%s) %s\n", status, priority, tag, content);
+			printf("Line : %s\n", line);
+
+            
 			// add the processed line to the tracker
 			if(!addLineToFile(&g_TrackerPath[0], line)) {
 				printf("Could not add issue to tracker file.\n");
 				return 1;
 			}
+            
 			printf("New issue successfully added to tracker.\n");
 			// displayIssue(newIssue, 0);
 			g_LineCount += 1;
-			showIssues(&g_TrackerPath[0], g_LineCount);
-			break;
+			// showIssues(&g_TrackerPath[0], g_LineCount);
+			
+            free(tag);
+            free(content);
+            break;
 
 		case MODE_CLOSE:	
 			// parse the issur number
