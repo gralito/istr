@@ -98,8 +98,17 @@ int main(int argc, char** argv) {
         // user is prompted because files removal cannot be undone.
         case MODE_UNTRACK:
 
-            // TODO: prompt user's confirmation ?
-            printf("Warning : tracker and archive files will be permanently deleted.\n");
+            printf("Warning : tracker file will be permanently deleted.\n");
+            printf("Proceed ? ([y]es / [n]o)\n >> ");
+            
+            char* userConfirmation = malloc(4 * sizeof(*userConfirmation));
+            if(!fgets(userConfirmation, 4, stdin)) {
+                return 1;
+            }
+            if(!strcmp(userConfirmation, "n\n")) {
+                printf("Aborted.\n");
+                return 1;
+            }
 
             // remove tracker file
             if(remove(&g_TrackerPath[0]))  printf("Could not remove tracker file.\n");
@@ -136,26 +145,23 @@ int main(int argc, char** argv) {
 
             // prompt tag
             printf("Tag :\n >> ");
-
             if(!fgets(tag, MAX_SIZE_TAG, stdin)) {
                 printf("Could not read tag.\n");
                 return 1;
             }
-            tag[strlen(tag) - 1] = '\0';
-            printf("size : %zu\n", strlen(tag));
+            tag[strcspn(tag, "\n")] = '\0';
+            
+            // prompt content
             puts("Content :");
             if(!fgets(content, MAX_SIZE_CONTENT, stdin)) {
                 printf("Could not read content.\n");
                 return 1;
             }
-            content[strlen(content) - 1] = '\0';
-            printf("Content : %s\n", content);
+            content[strcspn(content, "\n")] = '\0';
 
-			// the user input is directly parsed into a line to append to the file.
+			// the user input is directly parsed into a line and append to the file.
 			char line[MAX_SIZE_LINE];
 			snprintf(line, MAX_SIZE_LINE, "%d %d (%s) %s\n", status, priority, tag, content);
-			printf("Line : %s\n", line);
-
             
 			// add the processed line to the tracker
 			if(!addLineToFile(&g_TrackerPath[0], line)) {
@@ -164,9 +170,8 @@ int main(int argc, char** argv) {
 			}
             
 			printf("New issue successfully added to tracker.\n");
-			// displayIssue(newIssue, 0);
 			g_LineCount += 1;
-			// showIssues(&g_TrackerPath[0], g_LineCount);
+			showIssues(&g_TrackerPath[0], g_LineCount);
 			
             free(tag);
             free(content);
@@ -293,6 +298,8 @@ int main(int argc, char** argv) {
 		case MODE_CLEAN:
 			// clean the issue tracker
 			// file is emptied without possible way back.
+            // TODO: add confirmation
+            // HACK: function promptConfirmation
 			if(argc > 2) {
 				printf("Too many arguments.\n");
 				return 1;
