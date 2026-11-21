@@ -8,10 +8,11 @@
 	#define MODE_UNTRACK	3
 	#define MODE_ADD		4
 	#define MODE_CLOSE  	5
-	#define MODE_ARCHIVE	6
-	#define MODE_MANAGE		7
-	#define MODE_CLEAN      8
-    #define MODE_REMOVE     9
+	#define MODE_SCOPE  	6
+    #define MODE_UNSCOPE    7
+	#define MODE_MANAGE		8
+	#define MODE_CLEAN      9
+    #define MODE_REMOVE     10
 
 	#define FLAG_MANAGE_CONTENT		0
 	#define FLAG_MANAGE_PRIORITY	1

@@ -188,6 +188,35 @@ int main(int argc, char** argv) {
 			printf("Issue #%ld closed.\n", issueNumber);
 			break;
 
+        case MODE_SCOPE:
+            // parse the issue number
+            long int scopedIssue = atol(argv[2]);
+            if(!scopedIssue) {
+                printf("Could not parse issue number.\n");
+                return 1;
+            }
+            
+            if(!scopeIssue(&g_TrackerPath[0], scopedIssue)) {
+                printf("Could not scope issue.\n");
+            }
+
+            printf("Issue #%ld scoped.\n", scopedIssue);
+            break;
+
+        case MODE_UNSCOPE:
+            // parse the issue number
+            long int unscopedIssue = atol(argv[2]);
+            if(!unscopedIssue) {
+                printf("Could not parse issue number\n");
+                return 1;
+            }
+            if(!unscopeIssue(&g_TrackerPath[0],unscopedIssue)) {
+                printf("Could not unscope issue\n");
+                return 1;
+            }
+            printf("Issue #%ld unscoped", unscopedIssue);
+            break;
+
 		case MODE_MANAGE:
 			// change a field of the issue
 			// istr manage <issueId> -<c/p/t> <newValue>

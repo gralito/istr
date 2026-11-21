@@ -21,7 +21,9 @@ bool issueToLine(Issue issue, char* dataOut, size_t size) {
 bool lineToIssue(char* line, Issue* dataOut) {
 	
 	// process issue status
-	dataOut->status = line[0] == '1' ? 1 : 0;
+    if      (line[0] == '0')    dataOut->status = 0;
+    else if (line[0] == '1')    dataOut->status = 1;
+    else if (line[0] == '2')    dataOut->status = 2;
 
 	// process issue priority
 	dataOut->priority = line[2] - '0';
@@ -154,7 +156,15 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 
 
 void displayIssue(Issue issue, int line) {
-    char* state = issue.status ? RED " OPEN " : GRN "CLOSED";
+    char* state = malloc(16 * sizeof(state));
+    switch(issue.status) {
+        case STATUS_OPEN:       strcpy(state, RED " OPEN ");
+                                break;
+        case STATUS_CLOSED:     strcpy(state, GRN "CLOSED");
+                                break;
+        case STATUS_SCOPED:     strcpy(state, MAG "SCOPED");
+                                break;
+    }
 	char priority[24];
 	
 	// get priority string
@@ -177,6 +187,7 @@ void displayIssue(Issue issue, int line) {
 		printf("\tTag :      %s\n", issue.tag);
 		// printf("Content : %s\n", issue.content);
 	}
+    free(state);
 }
 
 bool readOneLine(FILE* file, char* buffer) {
@@ -226,11 +237,41 @@ bool closeIssue(char* path, long issueId) {
 	return true;
 }
 
+bool scopeIssue(char* path, long issueId) {
+    FILE* file = fopen(path, "r+");
+    if(!file) return false;
+
+    long position = getPositionInFile(file, issueId);
+    if(position < 0) return false;
+
+    rewind(file);
+    if(!changeLineCharacter(file, position, '2')) return false;
+
+    fclose(file);
+    return true;
+}
+
+bool unscopeIssue(char* path, long issueId) {
+    FILE* file = fopen(path, "r+");
+    if(!file) return false;
+
+    long position = getPositionInFile(file, issueId);
+    if(position < 0) return false;
+
+    rewind(file);
+    if(!changeLineCharacter(file, position, '1')) return false;
+
+    fclose(file);
+    return true;
+}
+
 void displayIssueFromLine(char* line, int lineNumber) {
 
     // parse issue status
-    // TODO: magic number
-    char* status = (line[0] == '0' ? GRN "CLOSED" : RED "OPEN");
+    char* status = malloc(16 * sizeof(status));
+    if      (line[0] == '0')    strcpy(status, GRN "CLOSED");
+    else if (line[0] == '1')    strcpy(status, RED "OPEN");
+    else if (line[0] == '2')    strcpy(status, MAG "SCOPED");
 
     // TODO: handle errors
     // parse issue priority
@@ -267,4 +308,7 @@ void displayIssueFromLine(char* line, int lineNumber) {
         printf("\tTag      : %s\n", tag);
     }
     free(priority);
+    free(status);
 }
+
+

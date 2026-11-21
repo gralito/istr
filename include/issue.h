@@ -23,6 +23,8 @@
 	bool showIssues(char* path, int count);
 	bool readOneLine(FILE* file, char* buffer);
 	bool closeIssue(char* path, long issueId);
+    bool scopeIssue(char* path, long issueId);
+    bool unscopeIssue(char* path, long issueId);
     bool lineToIssue(char* line, Issue* issueOut);
 	void displayIssueFromLine(char* line, int lineNumber);
 
