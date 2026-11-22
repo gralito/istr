@@ -9,6 +9,6 @@
     // functions
     char** createStringArray(int rows, int cols);
     void deleteStringArray(char** array, int rows);
-
+    bool userConfirm();
 
 #endif // __UTILS_H__

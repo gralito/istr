@@ -223,6 +223,7 @@ int main(int argc, char** argv) {
             break;
 
 		case MODE_MANAGE:
+            // TODO: ?? keep in the program or not (keep things simple)
 			// change a field of the issue
 			// istr manage <issueId> -<c/p/t> <newValue>
 			// one field at a time
@@ -298,13 +299,16 @@ int main(int argc, char** argv) {
 		case MODE_CLEAN:
 			// clean the issue tracker
 			// file is emptied without possible way back.
+            // user confirmation is required
             // TODO: add confirmation
             // HACK: function promptConfirmation
 			if(argc > 2) {
 				printf("Too many arguments.\n");
 				return 1;
 			}
-			
+            printf("Tracker file content will be permanently deleted.\n");
+            if(!userConfirm())  return 1;
+
 			if(!emptyFile(&g_TrackerPath[0])) {
 				printf("Could not reset tracker file.\n");
 				return 1;
