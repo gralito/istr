@@ -195,27 +195,43 @@ int main(int argc, char** argv) {
 
         case MODE_SCOPE:
             // parse the issue number
+            if(!argv[2]) {
+                printf("istr scope requires an issue id\n");
+                return 1;
+            }
             long int scopedIssue = atol(argv[2]);
+            printf("scoped issue : %ld\n", scopedIssue);
+            if(scopedIssue > g_LineCount || scopedIssue <= 0) {
+                printf("Invalid issue number\n");
+                return 1;
+            }
             if(!scopedIssue) {
                 printf("Could not parse issue number.\n");
                 return 1;
             }
-            
             if(!scopeIssue(&g_TrackerPath[0], scopedIssue)) {
                 printf("Could not scope issue.\n");
+                return 1;
             }
-
             printf("Issue #%ld scoped.\n", scopedIssue);
             break;
 
         case MODE_UNSCOPE:
             // parse the issue number
+            if(!argv[2]) {
+                printf("istr scope requires an issue id\n");
+                return 1;
+            }
             long int unscopedIssue = atol(argv[2]);
+            if(unscopedIssue > g_LineCount || unscopedIssue <= 0) {
+                printf("Invalid issue number\n");
+                return 1;
+            }
             if(!unscopedIssue) {
                 printf("Could not parse issue number\n");
                 return 1;
             }
-            if(!unscopeIssue(&g_TrackerPath[0],unscopedIssue)) {
+            if(!unscopeIssue(&g_TrackerPath[0], unscopedIssue)) {
                 printf("Could not unscope issue\n");
                 return 1;
             }
