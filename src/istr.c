@@ -1,7 +1,7 @@
 #include <stdbool.h>
-#include <stdio.h>          		// printf
-#include <string.h>					// strlen, strcpy
-#include <unistd.h>					// getcwd
+#include <stdio.h>          		
+#include <string.h>
+#include <unistd.h>
 
 #include "../include/file.h"
 #include "../include/issue.h"
@@ -12,28 +12,35 @@
 
 // global variables
 bool g_NoFile;			// set to 0 if a tracker file exists in current directory.
-int g_LineCount;		// number of entries in tracker file.
+int g_LineCount = 0;	// number of entries in tracker file.
 
 
 int main(int argc, char** argv) {	
-
-    // if no argument is provided
-    // displays a message and leaves the program.
+    // >> 'istr'
+    // no argument is provided. display an error message and leaves the program
+    // with exit code 1.
     if(argc < 2) {
         printf("Command requires at least one argument.\n");
         printf("See 'istr help' for further information.\n");
         return 1;
     }
 
-    // process paths (tracker file)
+    // process path (tracker file)
+    // TODO: implement archive file path
     char* g_TrackerPath = getcwd(NULL, 0);
     strcat(g_TrackerPath, TRACKER_FILE);
     printf("tracker path : %s\n", g_TrackerPath);
 
     // check if a tracker file already exists
     g_NoFile = !fileExists(g_TrackerPath);
+
     // count actual number of issues
-    g_LineCount = countLinesInFile(g_TrackerPath);
+    if(!g_NoFile)
+        g_LineCount = countLinesInFile(g_TrackerPath);
+
+    // TODO: implement arrays : all, open(open + scoped), scoped, closed 
+    // default => open + scoped
+    // istr show, show all, show closed, show scoped
 
     switch(parseMode(argv[1])) {
 		// no mode valid mode was returned
