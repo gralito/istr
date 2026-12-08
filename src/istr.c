@@ -135,8 +135,8 @@ int main(int argc, char** argv) {
 
             // prompt priority (high, medium, low)
             printf("Priority : \n(high, medium, low)\n >> ");
-            char* priorityInput = malloc(7 * sizeof priorityInput);
-            if(!fgets(priorityInput, 7, stdin)) {
+            char* priorityInput = malloc(8 * sizeof priorityInput);
+            if(!fgets(priorityInput, 8, stdin)) {
                 printf("Could not read priority");
                 return 1;
             }
@@ -300,8 +300,6 @@ int main(int argc, char** argv) {
 			// clean the issue tracker
 			// file is emptied without possible way back.
             // user confirmation is required
-            // TODO: add confirmation
-            // HACK: function promptConfirmation
 			if(argc > 2) {
 				printf("Too many arguments.\n");
 				return 1;

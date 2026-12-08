@@ -31,7 +31,8 @@ void deleteStringArray(char** array, int rows) {
 
 // get the user confirmation
 bool userConfirm() {
-
+    
+    // the caller asks the question.
     printf("Proceed ? [y]es / [n]o\n >> ");
     
     char* answer = malloc(2 * sizeof(answer));
