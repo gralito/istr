@@ -282,52 +282,12 @@ int main(int argc, char** argv) {
 			}
 			
             // parse value
-            // should i keep priority in letters and convert it in number later ?
             char value[MAX_SIZE_CONTENT];
-            
             if(!parseValue(flag, argv[4], &value[0])) {
                 printf("Could not parse new value\n");
                 return 1;
-}
+            }
 
-
-	/*		switch(flag) {
-				case FLAG_CONTENT:
-					// check input length
-					// including the null termination
-					if(strlen(argv[4]) >= MAX_SIZE_CONTENT) {
-						printf("Issue content must be %d characters max.\n", MAX_SIZE_CONTENT - 1);
-						return 1;
-					}
-					snprintf(&value[0], MAX_SIZE_CONTENT, "%s", argv[4]);
-					break;
-
-				case FLAG_PRIORITY:
-					int newPriority = parsePriority(argv[4]);
-
-					if(newPriority == -1) {
-						printf("Could not parse priority.\n");
-						return 1;
-					}
-					snprintf(&value[0], 2, "%d", newPriority);
-					
-					break;
-
-				case FLAG_TAG:
-					// check input length
-					// including the null termination
-					if(strlen(argv[4]) >= MAX_SIZE_TAG) {
-						printf("Tag must be %d characters max.\n", MAX_SIZE_TAG -1);
-						return 1;
-					}
-					snprintf(&value[0], MAX_SIZE_TAG, "%s", argv[4]);
-					break;
-				
-				default:
-					printf("Could not parse flag.\n");
-					return -1;
-			}
-*/
 			if(!manageIssue(&g_TrackerPath[0], g_LineCount, flag, &value[0], issueId)) {
 				printf("Could not manage issue.\n");
 				return 1;

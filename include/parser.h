@@ -20,7 +20,6 @@
 
 
 	int parseMode(char* userInput);
-	bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut);
     bool parseValue(long int flag, char* userInput, char* dataOut);
 	long int parseFlag(char* userInput);
 	int parsePriority(char* userInput);

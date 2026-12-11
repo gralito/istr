@@ -27,15 +27,6 @@ int parseMode(char* userInput) {
 	else									    return MODE_ERROR;		// no relevant mode was parsed
 }
 
-bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut) {
-	if(flag == 't') strncpy(tagOut, userInput, MAX_SIZE_TAG);	
-	else if(flag == 'p') {
-		*priorityOut = parsePriority(userInput);
-		if(*priorityOut == -1)	return false;
-	}
-	return true;
-}
-
 bool parseValue(long int flag, char* userInput, char* dataOut) {
 
     switch(flag) {
