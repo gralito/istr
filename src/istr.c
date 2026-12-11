@@ -98,7 +98,7 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 			printf("Tracker file created.\n");
-			printf("Use 'istr add' to add an issue to the tracker.\n");
+			printf("Use 'istr add \"<issue>\"' to add an issue to the tracker.\n");
 			break;
 
         // tracker file is removed.
@@ -246,39 +246,53 @@ int main(int argc, char** argv) {
             break;
 
 		case MODE_MANAGE:
-            // TODO: ?? keep in the program or not (keep things simple)
+            // refactor :   one property at a time
+            //              nb of arguments => 5 (istr manage <id> <flag> <value>)
+            //
 			// change a field of the issue
 			// istr manage <issueId> -<c/p/t> <newValue>
 			// one field at a time
-			printf("mode manage\n");
 
+            if(argc != 5) {
+                printf("Wrong number of arguments\n");
+                return 1;
+            }
+
+            // check if the id is valid
+            // note : id only depends on the line number in tracker file.
+            // it obviously must be a positive integer.
 			long issueId = atol(argv[2]);
 			if(!issueId) {
 				printf("Issue Id must be an integer.\n");
 				return 1;
 			}
-
-			// test if the issue id is valid
 			if(	issueId > g_LineCount || issueId < 1) {
 				printf("Issue #%ld does not exist.\n", issueId);
 				return 1;
 			}
 			
 			// parse flag
+            // -t   : tag,
+            // -p   : priority,
+            // -c   : content
 			long flag = parseFlag(argv[3]);
 			if(flag == -1) {
 				printf("Could not parse flag.\n");
 				return 1;
 			}
-			if(!argv[4]) {
-				printf("Missing argument.\n");
-				return 1;
-			}
 			
-			// build updated issue
-			char value[MAX_SIZE_LINE];
-			switch(flag) {
-				case FLAG_MANAGE_CONTENT:
+            // parse value
+            // should i keep priority in letters and convert it in number later ?
+            char value[MAX_SIZE_CONTENT];
+            
+            if(!parseValue(flag, argv[4], &value[0])) {
+                printf("Could not parse new value\n");
+                return 1;
+}
+
+
+	/*		switch(flag) {
+				case FLAG_CONTENT:
 					// check input length
 					// including the null termination
 					if(strlen(argv[4]) >= MAX_SIZE_CONTENT) {
@@ -288,7 +302,7 @@ int main(int argc, char** argv) {
 					snprintf(&value[0], MAX_SIZE_CONTENT, "%s", argv[4]);
 					break;
 
-				case FLAG_MANAGE_PRIORITY:
+				case FLAG_PRIORITY:
 					int newPriority = parsePriority(argv[4]);
 
 					if(newPriority == -1) {
@@ -299,7 +313,7 @@ int main(int argc, char** argv) {
 					
 					break;
 
-				case FLAG_MANAGE_TAG:
+				case FLAG_TAG:
 					// check input length
 					// including the null termination
 					if(strlen(argv[4]) >= MAX_SIZE_TAG) {
@@ -313,11 +327,12 @@ int main(int argc, char** argv) {
 					printf("Could not parse flag.\n");
 					return -1;
 			}
+*/
 			if(!manageIssue(&g_TrackerPath[0], g_LineCount, flag, &value[0], issueId)) {
 				printf("Could not manage issue.\n");
 				return 1;
 			}
-			break;
+            break;
 
 		case MODE_CLEAN:
 			// clean the issue tracker

@@ -87,10 +87,9 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 		fclose(file);
 		return false;
 	}
-	// position += 2;
 
 	switch(flag) {
-		case FLAG_MANAGE_PRIORITY:
+		case FLAG_PRIORITY:
 			position += 2;
 			if(!changeLineCharacter(file, position, *value)) {
 				fclose(file);
@@ -98,8 +97,8 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			}
 			break;
 
-		case FLAG_MANAGE_TAG:
-		case FLAG_MANAGE_CONTENT:
+		case FLAG_TAG:
+		case FLAG_CONTENT:
 			rewind(file);
 			
 			// memory allocations
@@ -123,9 +122,9 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 				if(i == index - 1) {
 					Issue issue = {0};
 					lineToIssue(issuesArray[i], &issue);
-					if(flag == FLAG_MANAGE_TAG)
+					if(flag == FLAG_TAG)
 						strcpy(issue.tag, value);
-					else if (flag == FLAG_MANAGE_CONTENT)
+					else if (flag == FLAG_CONTENT)
 						strcpy(issue.content, value);
 					if(!issueToLine(issue, issuesArray[i], MAX_SIZE_LINE)) return false;
 				}

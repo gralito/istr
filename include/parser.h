@@ -14,13 +14,14 @@
 	#define MODE_CLEAN      9
     #define MODE_REMOVE     10
 
-	#define FLAG_MANAGE_CONTENT		0
-	#define FLAG_MANAGE_PRIORITY	1
-	#define FLAG_MANAGE_TAG			2
+	#define FLAG_CONTENT		0
+	#define FLAG_PRIORITY	    1
+	#define FLAG_TAG			2
 
 
 	int parseMode(char* userInput);
 	bool parseOptionalArgs(char flag, char* userInput, int* priorityOut, char* tagOut);
+    bool parseValue(long int flag, char* userInput, char* dataOut);
 	long int parseFlag(char* userInput);
 	int parsePriority(char* userInput);
     int parseIssueId(char* userInput);
