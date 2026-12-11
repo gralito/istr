@@ -3,7 +3,7 @@
 //
 // default values
 #define DEFAULT_STATUS		1			        // default status
-#define DEFAULT_TAG			"none\0"            // default tag name
+#define DEFAULT_TAG			"default"           // default tag name
 #define DEFAULT_PRIORITY	0			        // default priority
 
 // file names

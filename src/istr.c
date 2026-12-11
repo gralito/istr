@@ -132,14 +132,15 @@ int main(int argc, char** argv) {
 				return 1;
 			}
 
-            // command is 'istr add' then user is prompted
-            // for tag, priority and content
-            
-            int status = DEFAULT_STATUS;
-            int priority = DEFAULT_PRIORITY;
-            char* tag = malloc(MAX_SIZE_TAG * sizeof(char));
-            char* content = malloc(MAX_SIZE_CONTENT * sizeof(char));
+            // there must be only 3 arguments
+            if(argc != 3) {
+                printf("Wrong number of arguments\n");
+                return 1;
+            }
 
+            // command is 'istr add <issue content>'           
+            char* content = malloc(MAX_SIZE_CONTENT * sizeof(char));
+/*
             // prompt priority (high, medium, low)
             printf("Priority : \n(high, medium, low)\n >> ");
             char* priorityInput = malloc(8 * sizeof priorityInput);
@@ -165,10 +166,16 @@ int main(int argc, char** argv) {
                 return 1;
             }
             content[strcspn(content, "\n")] = '\0';
+*/
+
+            if(!parseValue(FLAG_CONTENT, argv[2], content)) {
+                printf("Could not parse issue content\n");
+                return 1;
+            }
 
 			// the user input is directly parsed into a line and append to the file.
 			char line[MAX_SIZE_LINE];
-			snprintf(line, MAX_SIZE_LINE, "%d %d (%s) %s\n", status, priority, tag, content);
+			snprintf(line, MAX_SIZE_LINE, "%d %d (%s) %s\n", DEFAULT_STATUS, DEFAULT_PRIORITY, DEFAULT_TAG, content);
             
 			// add the processed line to the tracker
 			if(!addLineToFile(&g_TrackerPath[0], line)) {
@@ -177,10 +184,11 @@ int main(int argc, char** argv) {
 			}
             
 			printf("New issue successfully added to tracker.\n");
+            printf("Issue is created with default tag and priority.\n");
+            printf("Feel free to adjust them using \'istr manage <issueId> -<flag> <newValue>\n");
 			g_LineCount += 1;
 			showIssues(&g_TrackerPath[0], g_LineCount);
 			
-            free(tag);
             free(content);
             break;
 
