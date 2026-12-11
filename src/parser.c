@@ -51,7 +51,6 @@ bool parseValue(long int flag, char* userInput, char* dataOut) {
         default:
             return false;
     }
-    printf("test");
     return true;
 }
 
