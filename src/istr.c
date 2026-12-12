@@ -18,7 +18,6 @@ int g_LineCount = 0;	// number of entries in tracker file.
 int main(int argc, char** argv) {	
     // >> 'istr'
     // no argument is provided. display an error message and leaves the program
-    // with exit code 1.
     if(argc < 2) {
         printf("Command requires at least one argument.\n");
         printf("See 'istr help' for further information.\n");
@@ -295,6 +294,7 @@ int main(int argc, char** argv) {
                 printf("Could not parse new value\n");
                 return 1;
             }
+            printf("|%s|\n", value);
 
 			if(!manageIssue(&g_TrackerPath[0], g_LineCount, flag, &value[0], issueId)) {
 				printf("Could not manage issue.\n");

@@ -12,7 +12,8 @@
 
 bool issueToLine(Issue issue, char* dataOut, size_t size) {
 
-	int count = snprintf(dataOut, size, "%d %d (%s) %s\n", issue.status, issue.priority, issue.tag, issue.content);
+    // removed '\n' at the end of the string to fix manage bug
+	int count = snprintf(dataOut, size, "%d %d (%s) %s", issue.status, issue.priority, issue.tag, issue.content);
 	if(count == -1)		return false;
 	if(count >= size)	printf("Warning : content is too long, will be truncated.\n");
 	return true;
@@ -116,14 +117,18 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 
 			rewind(file);
 			
+            
+
 			for(int i = 0; i < nbLines; i++) {
 				readOneLine(file, issuesArray[i]);
 
 				if(i == index - 1) {
 					Issue issue = {0};
 					lineToIssue(issuesArray[i], &issue);
-					if(flag == FLAG_TAG)
+					if(flag == FLAG_TAG) {
+                        printf("|%s|\n", value);
 						strcpy(issue.tag, value);
+                    }
 					else if (flag == FLAG_CONTENT)
 						strcpy(issue.content, value);
 					if(!issueToLine(issue, issuesArray[i], MAX_SIZE_LINE)) return false;
@@ -137,6 +142,7 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			
 			for(int i = 0; i < nbLines; i++) {
 				// if(i != index - 1)	strcat(issuesArray[i], "\n");
+                printf("|%s|\n", issuesArray[i]);
 				if(!addLineToFile(path, issuesArray[i])) return false;
 			}
 
