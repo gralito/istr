@@ -71,6 +71,7 @@ int main(int argc, char** argv) {
 			break;
 
 		// initialize a tracker
+        // creates a ".istr" file in the working directory
 		case MODE_TRACK:		
 			// the repos must be tracker free.
 			if(!g_NoFile) {
@@ -110,6 +111,9 @@ int main(int argc, char** argv) {
             break;
 
 		// add a new issue to the tracker.
+        // istr add "<issue content>"
+        // create an issue with priority set to low
+        // and tagged as "default"
 		case MODE_ADD:
 			// the repo must contain a tracker file
 			if(g_NoFile) {
