@@ -58,10 +58,6 @@ bool lineToIssue(char* line, Issue* dataOut) {
 
 bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut) {
 	
-	// process id -> <date-time> ? <timestamp> ?
-	// time_t timestamp = time(NULL);
-	// dataOut->id = (long)timestamp;
-	
 	// process status (default value)
 	dataOut->status = STATUS_OPEN;
 
@@ -204,8 +200,8 @@ bool readOneLine(FILE* file, char* buffer) {
 	return false;
 }
 
-bool showIssues(char* path, int count) {
-	int lineCount = 0;
+bool showIssues(char* path, int count, int showMode) {
+	int lineCount = 1;
 	FILE* file = fopen(path, "r");
 	if(!file) return false;
 
@@ -215,13 +211,31 @@ bool showIssues(char* path, int count) {
 		
 		if(!readOneLine(file, &issueLine[0])) return false;
 		// printf("line : %s\n", issueLine);
+
+		lineToIssue(issueLine, &tempIssue);
 		
+        switch(showMode) {
+            case SHOW_MODE_DEFAULT:
+                if(tempIssue.status != STATUS_CLOSED)   displayIssue(tempIssue, lineCount);
+                break;
+            case SHOW_MODE_SCOPED:
+                if(tempIssue.status == STATUS_SCOPED)   displayIssue(tempIssue, lineCount);
+                break;
+            case SHOW_MODE_CLOSED:
+                if(tempIssue.status == STATUS_CLOSED)    displayIssue(tempIssue, lineCount);
+                break;
+            default: break;
+        }
+
+        lineCount++;
+
+        /*
 		if(strcmp(issueLine, "\n")) {
 			lineCount += 1;
 			lineToIssue(issueLine, &tempIssue);
 			displayIssue(tempIssue, lineCount);
-		}
-		if(lineCount == count) break;
+		}*/
+		if(lineCount == count + 1) break;
 	}
 
 	return true;

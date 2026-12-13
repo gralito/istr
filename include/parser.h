@@ -14,6 +14,11 @@
 	#define MODE_CLEAN      9
     #define MODE_REMOVE     10
 
+    #define SHOW_MODE_DEFAULT   0
+    #define SHOW_MODE_SCOPED    1
+    #define SHOW_MODE_CLOSED    2
+    // #define SHOW_MODE_ID        3
+
 	#define FLAG_CONTENT		0
 	#define FLAG_PRIORITY	    1
 	#define FLAG_TAG			2
@@ -24,5 +29,6 @@
 	long int parseFlag(char* userInput);
 	int parsePriority(char* userInput);
     int parseIssueId(char* userInput);
+    int parseShowMode(char* userInput);
 	
 #endif	// __PARSER_H__

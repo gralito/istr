@@ -48,36 +48,32 @@ int main(int argc, char** argv) {
 
 		// show all issues in the current repo.
 		case MODE_SHOW:		
+            // TODO: add several mods to the show command
+            // istr show        : show open and scoped issues (closed issues are skipped)
+            //                  : called when an issue is removed
+            // istr show closed : show closed issues
+            //                  : called when closing an issue
+            // istr show scoped : show scoped issues
+            //                  : called when an issue is scoped
+            // istr show <id>   : show a specific issue
+            //                  : called when an issue is created/managed
+            //                  : (not sure to keep this one)
 			if(g_NoFile) {
 				printf("A tracker must be initialized.\n");
 				printf("Use 'istr track' to create a tracker file.\n");
 				return 1;
 			}
 
-            // show a specific issue
-            // an issue id may have been provided
-            if(argc > 2) {
-                int idParsed = parseIssueId(argv[2]);    
-                if(!idParsed || idParsed > g_LineCount) {
-                    printf("Could not parse issue number");
-                    return 1;
-                }
-                
-                FILE* file = fopen(&g_TrackerPath[0], "r");
-                if(!file) {
-                    printf("Could not open tracker file");
-                    return 1;
-                }
-                
-                char lineToShow[MAX_SIZE_LINE];
-                getLineById(file, idParsed, &lineToShow[0]);
-                displayIssueFromLine(lineToShow, 0);
+            // istr show
+            // =>   show all open issues
+            //      (status OPEN or SCOPED)
+            int mode = SHOW_MODE_DEFAULT;
+            if(argc > 2)    mode = parseShowMode(argv[2]);
 
-                return 0;
-            }
-
-            // 'istr show' displays all current issues.
-			if(!showIssues(g_TrackerPath, g_LineCount)) {
+            // istr show        : show open and scoped issues
+            // istr show scoped : show only scoped issues
+            // istr show closed : show closed issues
+			if(!showIssues(g_TrackerPath, g_LineCount, mode)) {
                 printf("Could not display issues.\n");
                 return 1;
             }
@@ -139,34 +135,6 @@ int main(int argc, char** argv) {
 
             // command is 'istr add <issue content>'           
             char* content = malloc(MAX_SIZE_CONTENT * sizeof(char));
-/*
-            // prompt priority (high, medium, low)
-            printf("Priority : \n(high, medium, low)\n >> ");
-            char* priorityInput = malloc(8 * sizeof priorityInput);
-            if(!fgets(priorityInput, 8, stdin)) {
-                printf("Could not read priority");
-                return 1;
-            }
-            priorityInput[strlen(priorityInput) - 1] = '\0';    // remove the '\n' at the end of the input
-            priority = parsePriority(priorityInput);
-
-            // prompt tag
-            printf("Tag :\n >> ");
-            if(!fgets(tag, MAX_SIZE_TAG, stdin)) {
-                printf("Could not read tag.\n");
-                return 1;
-            }
-            tag[strcspn(tag, "\n")] = '\0';
-            
-            // prompt content
-            puts("Content :");
-            if(!fgets(content, MAX_SIZE_CONTENT, stdin)) {
-                printf("Could not read content.\n");
-                return 1;
-            }
-            content[strcspn(content, "\n")] = '\0';
-*/
-
             if(!parseValue(FLAG_CONTENT, argv[2], content)) {
                 printf("Could not parse issue content\n");
                 return 1;
@@ -186,7 +154,8 @@ int main(int argc, char** argv) {
             printf("Issue is created with default tag and priority.\n");
             printf("Feel free to adjust them using \'istr manage <issueId> -<flag> <newValue>\n");
 			g_LineCount += 1;
-			showIssues(&g_TrackerPath[0], g_LineCount);
+            printf("ok_\n");
+			showIssues(&g_TrackerPath[0], g_LineCount, SHOW_MODE_DEFAULT);
 			
             free(content);
             break;
@@ -253,13 +222,9 @@ int main(int argc, char** argv) {
             break;
 
 		case MODE_MANAGE:
-            // refactor :   one property at a time
-            //              nb of arguments => 5 (istr manage <id> <flag> <value>)
-            //
 			// change a field of the issue
 			// istr manage <issueId> -<c/p/t> <newValue>
 			// one field at a time
-
             if(argc != 5) {
                 printf("Wrong number of arguments\n");
                 return 1;
@@ -294,7 +259,6 @@ int main(int argc, char** argv) {
                 printf("Could not parse new value\n");
                 return 1;
             }
-            printf("|%s|\n", value);
 
 			if(!manageIssue(&g_TrackerPath[0], g_LineCount, flag, &value[0], issueId)) {
 				printf("Could not manage issue.\n");

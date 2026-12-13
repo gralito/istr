@@ -20,7 +20,7 @@
 	bool manageIssue(char* path, int nbLiens, int flag, char* value, int index);
 	bool issueToLine(Issue issue, char* dataOut, size_t size);
 	void displayIssue(Issue issue, int line);
-	bool showIssues(char* path, int count);
+	bool showIssues(char* path, int count, int showMode);
 	bool readOneLine(FILE* file, char* buffer);
 	bool closeIssue(char* path, long issueId);
     bool scopeIssue(char* path, long issueId);

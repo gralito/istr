@@ -46,7 +46,7 @@ bool parseValue(long int flag, char* userInput, char* dataOut) {
         case FLAG_CONTENT:
             if(strlen(userInput) >= MAX_SIZE_CONTENT)
                 printf("Warning, content is too long and will be truncated.\n");
-            strncpy(dataOut, userInput, MAX_SIZE_CONTENT);
+            memcpy(dataOut, userInput, MAX_SIZE_CONTENT);
             break;
         default:
             return false;
@@ -80,4 +80,19 @@ int parseIssueId(char* userInput) {
     if(result < 1) return 0;
     
     return result;
+}
+
+int parseShowMode(char* userInput) {
+    // show modes :
+    //  - istr show         => show all open issues (status OPEN or SCOPED).
+    //  - istr show scoped  => show only scoped issues.
+    //  - istr show closed  => show all closed issues.
+    int mode = SHOW_MODE_DEFAULT;
+    if(!strcmp(userInput, "closed"))    mode = SHOW_MODE_CLOSED;
+    if(!strcmp(userInput, "scoped"))    mode = SHOW_MODE_SCOPED;
+
+    // TODO: implement isdigit to test if the userInput is an issue number.
+    // v2 ?
+
+    return mode;
 }
