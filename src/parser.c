@@ -87,12 +87,11 @@ int parseShowMode(char* userInput) {
     //  - istr show         => show all open issues (status OPEN or SCOPED).
     //  - istr show scoped  => show only scoped issues.
     //  - istr show closed  => show all closed issues.
-    int mode = SHOW_MODE_DEFAULT;
-    if(!strcmp(userInput, "closed"))    mode = SHOW_MODE_CLOSED;
-    if(!strcmp(userInput, "scoped"))    mode = SHOW_MODE_SCOPED;
+    int mode;
 
-    // TODO: implement isdigit to test if the userInput is an issue number.
-    // v2 ?
+    if(!strcmp(userInput, "closed"))            mode = SHOW_MODE_CLOSED;
+    else if(!strcmp(userInput, "scoped"))       mode = SHOW_MODE_SCOPED;
+    else                                        mode = SHOW_MODE_ERROR;
 
     return mode;
 }

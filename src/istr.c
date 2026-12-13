@@ -25,7 +25,6 @@ int main(int argc, char** argv) {
     }
 
     // process path (tracker file)
-    // TODO: implement archive file path
     char* g_TrackerPath = getcwd(NULL, 0);
     strcat(g_TrackerPath, TRACKER_FILE);
     printf("tracker path : %s\n", g_TrackerPath);
@@ -37,42 +36,34 @@ int main(int argc, char** argv) {
     if(!g_NoFile)
         g_LineCount = countLinesInFile(g_TrackerPath);
 
-    // TODO: implement arrays : all, open(open + scoped), scoped, closed 
-    // default => open + scoped
-    // istr show, show all, show closed, show scoped
-
     switch(parseMode(argv[1])) {
 		// no mode valid mode was returned
 		case MODE_ERROR:	printf("Unknown command : %s\n", argv[1]);
 							break;
 
-		// show all issues in the current repo.
 		case MODE_SHOW:		
-            // TODO: add several mods to the show command
             // istr show        : show open and scoped issues (closed issues are skipped)
             //                  : called when an issue is removed
+            //                  : this is default mode
             // istr show closed : show closed issues
             //                  : called when closing an issue
             // istr show scoped : show scoped issues
             //                  : called when an issue is scoped
-            // istr show <id>   : show a specific issue
-            //                  : called when an issue is created/managed
-            //                  : (not sure to keep this one)
+
+            // tracker file must exist.
 			if(g_NoFile) {
 				printf("A tracker must be initialized.\n");
 				printf("Use 'istr track' to create a tracker file.\n");
 				return 1;
 			}
 
-            // istr show
-            // =>   show all open issues
-            //      (status OPEN or SCOPED)
             int mode = SHOW_MODE_DEFAULT;
             if(argc > 2)    mode = parseShowMode(argv[2]);
 
-            // istr show        : show open and scoped issues
-            // istr show scoped : show only scoped issues
-            // istr show closed : show closed issues
+            if(mode == SHOW_MODE_ERROR) {
+                printf("\"istr show %s\" is not a valid command\n", argv[2]);
+                return 1;
+            }
 			if(!showIssues(g_TrackerPath, g_LineCount, mode)) {
                 printf("Could not display issues.\n");
                 return 1;

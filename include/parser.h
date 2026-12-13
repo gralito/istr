@@ -14,6 +14,7 @@
 	#define MODE_CLEAN      9
     #define MODE_REMOVE     10
 
+    #define SHOW_MODE_ERROR     -1
     #define SHOW_MODE_DEFAULT   0
     #define SHOW_MODE_SCOPED    1
     #define SHOW_MODE_CLOSED    2

@@ -166,8 +166,8 @@ void displayIssue(Issue issue, int line) {
         case STATUS_SCOPED:     strcpy(state, MAG "SCOPED");
                                 break;
     }
+
 	char priority[24];
-	
 	// get priority string
 	// include color
 	switch(issue.priority) {
@@ -178,25 +178,13 @@ void displayIssue(Issue issue, int line) {
 		case PRIORITY_HIGH:		snprintf(priority, sizeof(priority), "%s", RED "HIGH");
 								break;
 	}
-	
-	if(line > 0)
-	    printf("% 3d [%s" CRESET "] => %16s" CRESET " : %-15s %s",line, state, priority, issue.tag, issue.content);
-	else {
-        printf("Issue : %s\n", issue.content);
-		printf("\tStatus :   %s" CRESET "\n", state);
-		printf("\tPriority : %s" CRESET "\n", priority);
-		printf("\tTag :      %s\n", issue.tag);
-		// printf("Content : %s\n", issue.content);
-	}
+	printf("% 3d [%s" CRESET "] => %16s" CRESET " : %-15s %s",line, state, priority, issue.tag, issue.content);
     free(state);
 }
 
 bool readOneLine(FILE* file, char* buffer) {
 	
-	if(fgets(buffer, MAX_SIZE_LINE * sizeof(*buffer), file)) {
-		// buffer[strlen(buffer) - 1] = '\0';
-		return true;
-	}
+	if(fgets(buffer, MAX_SIZE_LINE * sizeof(*buffer), file))    return true;
 	return false;
 }
 
@@ -210,8 +198,6 @@ bool showIssues(char* path, int count, int showMode) {
 		Issue tempIssue = {};
 		
 		if(!readOneLine(file, &issueLine[0])) return false;
-		// printf("line : %s\n", issueLine);
-
 		lineToIssue(issueLine, &tempIssue);
 		
         switch(showMode) {
@@ -226,21 +212,16 @@ bool showIssues(char* path, int count, int showMode) {
                 break;
             default: break;
         }
-
         lineCount++;
-
-        /*
-		if(strcmp(issueLine, "\n")) {
-			lineCount += 1;
-			lineToIssue(issueLine, &tempIssue);
-			displayIssue(tempIssue, lineCount);
-		}*/
 		if(lineCount == count + 1) break;
 	}
-
 	return true;
 }
 
+// manage issues status :
+// istr close
+// istr scope
+// istr unscope
 bool closeIssue(char* path, long issueId) {
 
 	FILE* file = fopen(path, "r+");
@@ -283,51 +264,3 @@ bool unscopeIssue(char* path, long issueId) {
     fclose(file);
     return true;
 }
-
-void displayIssueFromLine(char* line, int lineNumber) {
-
-    // parse issue status
-    char* status = malloc(16 * sizeof(status));
-    if      (line[0] == '0')    strcpy(status, GRN "CLOSED");
-    else if (line[0] == '1')    strcpy(status, RED "OPEN");
-    else if (line[0] == '2')    strcpy(status, MAG "SCOPED");
-
-    // TODO: handle errors
-    // parse issue priority
-    char* priority = (char*) malloc(15 * sizeof(priority));
-    if(line[2] == '0')          snprintf(priority, 15 * sizeof(priority), "%s", CYN "LOW");
-    else if(line[2] == '1')     snprintf(priority, 15 * sizeof(priority), "%s", YEL "MEDIUM");
-    else if(line[2] == '2')     snprintf(priority, 15 * sizeof(priority), "%s", RED "HIGH");
-    else                        printf("error priority\n");
-
-    // parse issue tag
-    char tag[MAX_SIZE_TAG];
-    int i = 0;
-    while(line[i + 5] != ')') {
-        tag[i] = line[i + 5];
-        i++;
-    }
-    tag[i] = '\0';
-    i += 5;                     // set line[i] at the beginning of content
-
-    // parse issue content
-    int j = 0;
-    char content[MAX_SIZE_CONTENT];
-    while(line[i + 2] != '\n') {
-        content[j] = line[i + 2];
-        i++; j++;
-    }
-    content[j] = '\0';
-    
-    // single issue display
-    if(!lineNumber) {
-        printf("Issue : \n => %s\n\n", content);
-        printf("\tStatus   : %s\n" CRESET, status);
-        printf("\tPriority : %s\n" CRESET, priority);
-        printf("\tTag      : %s\n", tag);
-    }
-    free(priority);
-    free(status);
-}
-
-
