@@ -14,8 +14,8 @@ bool issueToLine(Issue issue, char* dataOut, size_t size) {
 
     // removed '\n' at the end of the string to fix manage bug
 	int count = snprintf(dataOut, size, "%d %d (%s) %s", issue.status, issue.priority, issue.tag, issue.content);
-	if(count == -1)		return false;
-	if(count >= size)	printf("Warning : content is too long, will be truncated.\n");
+	if (count == -1)	return false;
+	if (count >= size)	printf("Warning : content is too long, will be truncated.\n");
 	return true;
 }
 
@@ -31,12 +31,11 @@ bool lineToIssue(char* line, Issue* dataOut) {
 
 	// process issue tag
 	line += 5;
-	
 	char* tag;	
 	int i = 0;
 
-	while(1) {
-		if(line[i] == ')') break;
+	while (1) {
+		if (line[i] == ')') break;
 		tag[i] = line[i];
 		i += 1;
 	}
@@ -50,7 +49,6 @@ bool lineToIssue(char* line, Issue* dataOut) {
 	
 	strncpy(content, line, strlen(line));
 	content[strlen(line)] = '\0';
-	
 	strcpy(dataOut->content, content);
 
 	return true;
@@ -77,18 +75,18 @@ bool createIssue(char* userInput, int priority, char* tag, Issue* dataOut) {
 bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {	
 	
 	FILE* file = fopen(path, "r+");
-	if(!file)	return false;
+	if (!file)	return false;
 
 	long position = getPositionInFile(file, index);
-	if(position < 0) {
+	if (position < 0) {
 		fclose(file);
 		return false;
 	}
 
-	switch(flag) {
+	switch (flag) {
 		case FLAG_PRIORITY:
 			position += 2;
-			if(!changeLineCharacter(file, position, *value)) {
+			if (!changeLineCharacter(file, position, *value)) {
 				fclose(file);
 				return false;
 			}
@@ -101,11 +99,11 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			// memory allocations
 			// issuesArray => an array of strings containing the issues
 			char** issuesArray = malloc(nbLines * sizeof(char*));
-			if(!issuesArray) return false;
+			if (!issuesArray) return false;
 			
-			for(int i = 0; i < nbLines; i++) {
+			for (int i = 0; i < nbLines; i++) {
 				issuesArray[i] = malloc(MAX_SIZE_LINE * sizeof(char));
-				if(!issuesArray[i]) {
+				if (!issuesArray[i]) {
 					free(issuesArray);
 					break;
 				}
@@ -115,35 +113,32 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			
             
 
-			for(int i = 0; i < nbLines; i++) {
+			for (int i = 0; i < nbLines; i++) {
 				readOneLine(file, issuesArray[i]);
 
-				if(i == index - 1) {
+				if (i == index - 1) {
 					Issue issue = {0};
 					lineToIssue(issuesArray[i], &issue);
-					if(flag == FLAG_TAG) {
-                        printf("|%s|\n", value);
+					if (flag == FLAG_TAG) {
 						strcpy(issue.tag, value);
                     }
 					else if (flag == FLAG_CONTENT)
 						strcpy(issue.content, value);
-					if(!issueToLine(issue, issuesArray[i], MAX_SIZE_LINE)) return false;
+					if (!issueToLine(issue, issuesArray[i], MAX_SIZE_LINE)) return false;
 				}
 			}
 
 			fclose(file);
 			
 			file = fopen(path, "w");
-			if(!file) return false;
+			if (!file) return false;
 			
-			for(int i = 0; i < nbLines; i++) {
-				// if(i != index - 1)	strcat(issuesArray[i], "\n");
-                printf("|%s|\n", issuesArray[i]);
+			for (int i = 0; i < nbLines; i++) {
 				if(!addLineToFile(path, issuesArray[i])) return false;
 			}
 
 			// deallocate the data array.
-			for(int i = 0; i < nbLines; i++) free(issuesArray[i]);
+			for (int i = 0; i < nbLines; i++) free(issuesArray[i]);
 			free(issuesArray);
 			break;
 		
@@ -158,7 +153,7 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 
 void displayIssue(Issue issue, int line) {
     char* state = malloc(16 * sizeof(state));
-    switch(issue.status) {
+    switch (issue.status) {
         case STATUS_OPEN:       strcpy(state, RED " OPEN ");
                                 break;
         case STATUS_CLOSED:     strcpy(state, GRN "CLOSED");
@@ -170,7 +165,7 @@ void displayIssue(Issue issue, int line) {
 	char priority[24];
 	// get priority string
 	// include color
-	switch(issue.priority) {
+	switch (issue.priority) {
 		case PRIORITY_LOW:		snprintf(priority, sizeof(priority), "%s", CYN "LOW");
 								break;
 		case PRIORITY_MEDIUM:	snprintf(priority, sizeof(priority), "%s", YEL "MEDIUM");
@@ -184,36 +179,36 @@ void displayIssue(Issue issue, int line) {
 
 bool readOneLine(FILE* file, char* buffer) {
 	
-	if(fgets(buffer, MAX_SIZE_LINE * sizeof(*buffer), file))    return true;
+	if (fgets(buffer, MAX_SIZE_LINE * sizeof(*buffer), file))    return true;
 	return false;
 }
 
 bool showIssues(char* path, int count, int showMode) {
 	int lineCount = 1;
 	FILE* file = fopen(path, "r");
-	if(!file) return false;
+	if (!file) return false;
 
-	while(1) {
+	while (1) {
 		char issueLine[MAX_SIZE_LINE];
 		Issue tempIssue = {};
 		
-		if(!readOneLine(file, &issueLine[0])) return false;
+		if (!readOneLine(file, &issueLine[0])) return false;
 		lineToIssue(issueLine, &tempIssue);
 		
-        switch(showMode) {
+        switch (showMode) {
             case SHOW_MODE_DEFAULT:
-                if(tempIssue.status != STATUS_CLOSED)   displayIssue(tempIssue, lineCount);
+                if (tempIssue.status != STATUS_CLOSED)   displayIssue(tempIssue, lineCount);
                 break;
             case SHOW_MODE_SCOPED:
-                if(tempIssue.status == STATUS_SCOPED)   displayIssue(tempIssue, lineCount);
+                if (tempIssue.status == STATUS_SCOPED)   displayIssue(tempIssue, lineCount);
                 break;
             case SHOW_MODE_CLOSED:
-                if(tempIssue.status == STATUS_CLOSED)    displayIssue(tempIssue, lineCount);
+                if (tempIssue.status == STATUS_CLOSED)    displayIssue(tempIssue, lineCount);
                 break;
             default: break;
         }
         lineCount++;
-		if(lineCount == count + 1) break;
+		if (lineCount == count + 1) break;
 	}
 	return true;
 }
@@ -225,13 +220,13 @@ bool showIssues(char* path, int count, int showMode) {
 bool closeIssue(char* path, long issueId) {
 
 	FILE* file = fopen(path, "r+");
-	if(!file) return false;
+	if (!file) return false;
 
 	long position = getPositionInFile(file, issueId);
-	if(position < 0) return false;
+	if (position < 0) return false;
 
 	rewind(file);
-	if(!changeLineCharacter(file, position, '0')) return false;
+	if (!changeLineCharacter(file, position, '0')) return false;
 
 	fclose(file);
 	return true;
@@ -239,13 +234,13 @@ bool closeIssue(char* path, long issueId) {
 
 bool scopeIssue(char* path, long issueId) {
     FILE* file = fopen(path, "r+");
-    if(!file) return false;
+    if (!file) return false;
 
     long position = getPositionInFile(file, issueId);
-    if(position < 0) return false;
+    if (position < 0) return false;
 
     rewind(file);
-    if(!changeLineCharacter(file, position, '2')) return false;
+    if (!changeLineCharacter(file, position, '2')) return false;
 
     fclose(file);
     return true;
@@ -253,13 +248,13 @@ bool scopeIssue(char* path, long issueId) {
 
 bool unscopeIssue(char* path, long issueId) {
     FILE* file = fopen(path, "r+");
-    if(!file) return false;
+    if (!file) return false;
 
     long position = getPositionInFile(file, issueId);
-    if(position < 0) return false;
+    if (position < 0) return false;
 
     rewind(file);
-    if(!changeLineCharacter(file, position, '1')) return false;
+    if (!changeLineCharacter(file, position, '1')) return false;
 
     fclose(file);
     return true;

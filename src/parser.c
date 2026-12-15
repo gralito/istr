@@ -29,22 +29,24 @@ int parseMode(char* userInput) {
 
 bool parseValue(long int flag, char* userInput, char* dataOut) {
 
-    switch(flag) {
+    switch (flag) {
         case FLAG_TAG:
-            if(strlen(userInput) >= MAX_SIZE_TAG)
+            if (strlen(userInput) >= MAX_SIZE_TAG)
                 printf("Warning, tag is too long and will be truncated.\n");
             strncpy(dataOut, userInput, MAX_SIZE_TAG);
             break;
+
         case FLAG_PRIORITY:
             int priority = parsePriority(userInput);
-            if(priority == -1) {
+            if (priority == -1) {
                 printf("Invalid value\n");
                 return false;
             }
             snprintf(dataOut, 2 * sizeof(char), "%d", priority);
             break;
+
         case FLAG_CONTENT:
-            if(strlen(userInput) >= MAX_SIZE_CONTENT)
+            if (strlen(userInput) >= MAX_SIZE_CONTENT)
                 printf("Warning, content is too long and will be truncated.\n");
             memcpy(dataOut, userInput, MAX_SIZE_CONTENT);
             break;
@@ -76,8 +78,8 @@ int parseIssueId(char* userInput) {
     
     // using atoi fuction
     int result = atoi(userInput);
-    if(!result) return 0;
-    if(result < 1) return 0;
+    if (!result) return 0;
+    if (result < 1) return 0;
     
     return result;
 }
@@ -89,9 +91,9 @@ int parseShowMode(char* userInput) {
     //  - istr show closed  => show all closed issues.
     int mode;
 
-    if(!strcmp(userInput, "closed"))            mode = SHOW_MODE_CLOSED;
-    else if(!strcmp(userInput, "scoped"))       mode = SHOW_MODE_SCOPED;
-    else                                        mode = SHOW_MODE_ERROR;
+    if      (!strcmp(userInput, "closed"))       mode = SHOW_MODE_CLOSED;
+    else if (!strcmp(userInput, "scoped"))       mode = SHOW_MODE_SCOPED;
+    else                                         mode = SHOW_MODE_ERROR;
 
     return mode;
 }
