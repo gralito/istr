@@ -19,12 +19,13 @@ int main(int argc, char** argv) {
     // >> 'istr'
     // no argument is provided. display an error message and leaves the program
     if (argc < 2) {
-        printf("Command requires at least one argument.\n");
-        printf("See 'istr help' for further information.\n");
+        printf("\n[ERROR] Command requires at least one argument.\n");
+        printf("[INFO] See 'istr help' for further information.\n\n");
         return 1;
     }
 
     // process path (tracker file)
+    // the path is basically the current working folder + .istr
     char* g_TrackerPath = getcwd(NULL, 0);
     strcat(g_TrackerPath, TRACKER_FILE);
 
@@ -40,7 +41,7 @@ int main(int argc, char** argv) {
 
 		case MODE_ERROR:
 		    // no valid mode mode was returned
-            printf("Unknown command : %s\n", argv[1]);
+            printf("\n[ERROR] Unknown command : %s\n\n", argv[1]);
             break;
 
 		case MODE_SHOW:		
@@ -54,8 +55,8 @@ int main(int argc, char** argv) {
 
             // tracker file must exist.
 			if (g_NoFile) {
-				printf("A tracker must be initialized.\n");
-				printf("Use 'istr track' to create a tracker file.\n");
+				printf("\n[ERROR] A tracker must be initialized.\n");
+				printf("[INFO]  Use 'istr track' to create a tracker file.\n\n");
 				return 1;
 			}
 
@@ -63,11 +64,11 @@ int main(int argc, char** argv) {
             if (argc > 2)    mode = parseShowMode(argv[2]);
 
             if (mode == SHOW_MODE_ERROR) {
-                printf("\"istr show %s\" is not a valid command\n", argv[2]);
+                printf("\n[ERROR] \"istr show %s\" is not a valid command\n\n", argv[2]);
                 return 1;
             }
 			if (!showIssues(g_TrackerPath, g_LineCount, mode)) {
-                printf("Could not display issues.\n");
+                printf("\n[ERROR] Could not display issues.\n\n");
                 return 1;
             }
 			break;
@@ -78,23 +79,23 @@ int main(int argc, char** argv) {
 			
             // the repos must be tracker free.
 			if (!g_NoFile) {
-				printf("The directory already has a tracker.\n");
+				printf("\n[ERROR] The directory already has a tracker.\n\n");
 				return 1;
 			}
             
 			// create a tracker file
 			if (!createFile(&g_TrackerPath[0])) {
-				printf("Could not create tracker file.\n");
+				printf("\n[ERROR] Could not create tracker file.\n\n");
 				return 1;
 			}
-			printf("Tracker file created.\n");
-			printf("Use 'istr add \"<issue>\"' to add an issue to the tracker.\n");
+			printf("\n[INFO] Tracker file created.\n");
+			printf("[INFO] Use 'istr add \"<issue>\"' to add an issue to the tracker.\n\n");
 			break;
 
         case MODE_UNTRACK:
             // tracker file is removed.
             // user is prompted because files removal cannot be undone.
-            printf("Warning : tracker file will be permanently deleted.\n");
+            printf("\n[WARNING] tracker file will be permanently deleted.\n");
             printf("Proceed ? ([y]es / [n]o)\n >> ");
             
             char* userConfirmation = malloc(4 * sizeof(*userConfirmation));
@@ -102,13 +103,13 @@ int main(int argc, char** argv) {
                 return 1;
             }
             if (!strcmp(userConfirmation, "n\n")) {
-                printf("Aborted.\n");
+                printf("\n[INFO] Aborted.\n\n");
                 return 1;
             }
 
             // remove tracker file
-            if (remove(&g_TrackerPath[0]))  printf("Could not remove tracker file.\n");
-            else printf("Tracker file removed.\n");
+            if (remove(&g_TrackerPath[0]))  printf("\n[ERROR] Could not remove tracker file.\n");
+            else printf("\n[INFO] Tracker file removed.\n\n");
 
             break;
 
@@ -120,21 +121,21 @@ int main(int argc, char** argv) {
 			
             // the repo must contain a tracker file
 			if (g_NoFile) {
-				printf("A tracker must be initialized.\n");
-				printf("Use 'istr init' to create a tracker file.\n");
+				printf("\n[ERROR] A tracker must be initialized.\n");
+				printf("[INFO]  Use 'istr init' to create a tracker file.\n\n");
 				return 1;
 			}
 
             // there must be only 3 arguments
             if (argc != 3) {
-                printf("Wrong number of arguments\n");
+                printf("\n[ERROR] Wrong number of arguments\n\n");
                 return 1;
             }
 
             // command is 'istr add <issue content>'           
             char* content = malloc(MAX_SIZE_CONTENT * sizeof(char));
             if (!parseValue(FLAG_CONTENT, argv[2], content)) {
-                printf("Could not parse issue content\n");
+                printf("\n[ERROR] Could not parse issue content\n\n");
                 return 1;
             }
 
@@ -144,13 +145,13 @@ int main(int argc, char** argv) {
             
 			// add the processed line to the tracker
 			if (!addLineToFile(&g_TrackerPath[0], line)) {
-				printf("Could not add issue to tracker file.\n");
+				printf("\n[ERROR] Could not add issue to tracker file.\n");
 				return 1;
 			}
             
-			printf("New issue successfully added to tracker.\n");
-            printf("Issue is created with default tag and priority.\n");
-            printf("Feel free to adjust them using \'istr manage <issueId> -<flag> <newValue>\n");
+			printf("\n[INFO] New issue successfully added to tracker.\n");
+            printf("[INFO] Issue is created with default tag and priority.\n");
+            printf("[INFO] Feel free to adjust them using \'istr manage <issueId> -<flag> <newValue>\n\n");
 			g_LineCount += 1;
 			showIssues(&g_TrackerPath[0], g_LineCount, SHOW_MODE_DEFAULT);
 			
@@ -161,60 +162,64 @@ int main(int argc, char** argv) {
 			// parse the issur number
 			long int issueNumber = atol(argv[2]);
 			if (!issueNumber) {
-				printf("Could not parse issue number.\n");
+				printf("\n[ERROR] Could not parse issue number.\n\n");
+				return 1;
+			}
+            if (issueNumber > g_LineCount || issueNumber < 1) {
+				printf("\n[ERROR] Issue #%ld does not exist.\n\n", issueNumber);
 				return 1;
 			}
 
 			if (!closeIssue(&g_TrackerPath[0], issueNumber)) {
-				printf("Could not close issue.\n");
+				printf("\n[ERROR] Could not close issue.\n\n");
 				return 1;
 			}
 
-			printf("Issue #%ld closed.\n", issueNumber);
+			printf("\n[INFO] Issue #%ld closed.\n\n", issueNumber);
 			break;
 
         case MODE_SCOPE:
             // parse the issue number
             if (!argv[2]) {
-                printf("istr scope requires an issue id\n");
+                printf("\n[ERROR] istr scope requires an issue id\n\n");
                 return 1;
             }
             long int scopedIssue = atol(argv[2]);
             if (scopedIssue > g_LineCount || scopedIssue <= 0) {
-                printf("Invalid issue number\n");
+                printf("\n[ERROR] Invalid issue number\n\n");
                 return 1;
             }
             if (!scopedIssue) {
-                printf("Could not parse issue number.\n");
+                printf("\n[ERROR] Could not parse issue number.\n\n");
                 return 1;
             }
             if (!scopeIssue(&g_TrackerPath[0], scopedIssue)) {
-                printf("Could not scope issue.\n");
+                printf("\n[ERROR] Could not scope issue.\n\n");
                 return 1;
             }
-            printf("Issue #%ld scoped.\n", scopedIssue);
+            printf("\n[INFO] Issue #%ld scoped.\n\n", scopedIssue);
             break;
 
         case MODE_UNSCOPE:
             // parse the issue number
             if (!argv[2]) {
-                printf("istr unscope requires an issue id\n");
+                printf("\n[ERROR] istr unscope requires an issue id\n\n");
                 return 1;
             }
             long int unscopedIssue = atol(argv[2]);
             if (unscopedIssue > g_LineCount || unscopedIssue <= 0) {
-                printf("Invalid issue number\n");
+                printf("\n[ERROR] Invalid issue number\n\n");
                 return 1;
             }
             if (!unscopedIssue) {
-                printf("Could not parse issue number\n");
+                printf("\n[ERROR] Could not parse issue number\n\n");
                 return 1;
             }
             if (!unscopeIssue(&g_TrackerPath[0], unscopedIssue)) {
-                printf("Could not unscope issue\n");
+                printf("\n[ERROR] Could not unscope issue\n\n");
                 return 1;
             }
-            printf("Issue #%ld unscoped", unscopedIssue);
+            printf("\n[INFO] Issue #%ld unscoped\n\n", unscopedIssue);
             break;
 
 		case MODE_MANAGE:
@@ -222,7 +227,7 @@ int main(int argc, char** argv) {
 			// istr manage <issueId> -<c/p/t> <newValue>
 			// one field at a time
             if (argc != 5) {
-                printf("Wrong number of arguments\n");
+                printf("\n[ERROR] Wrong number of arguments\n\n");
                 return 1;
             }
 
@@ -231,11 +236,11 @@ int main(int argc, char** argv) {
             // it obviously must be a positive integer.
 			long issueId = atol(argv[2]);
 			if (!issueId) {
-				printf("Issue Id must be an integer.\n");
+				printf("\n[ERROR] Issue Id must be an integer.\n\n");
 				return 1;
 			}
 			if (issueId > g_LineCount || issueId < 1) {
-				printf("Issue #%ld does not exist.\n", issueId);
+				printf("\n[ERROR] Issue #%ld does not exist.\n\n", issueId);
 				return 1;
 			}
 			
@@ -245,19 +250,19 @@ int main(int argc, char** argv) {
             // -c   : content
 			long flag = parseFlag(argv[3]);
 			if (flag == -1) {
-				printf("Could not parse flag.\n");
+				printf("\n[ERROR] Could not parse flag.\n\n");
 				return 1;
 			}
 			
             // parse value
             char value[MAX_SIZE_CONTENT];
             if (!parseValue(flag, argv[4], &value[0])) {
-                printf("Could not parse new value\n");
+                printf("\n[ERROR] Could not parse new value\n\n");
                 return 1;
             }
 
 			if (!manageIssue(&g_TrackerPath[0], g_LineCount, flag, &value[0], issueId)) {
-				printf("Could not manage issue.\n");
+				printf("\n[ERROR] Could not manage issue.\n\n");
 				return 1;
 			}
             break;
@@ -267,36 +272,38 @@ int main(int argc, char** argv) {
 			// file is emptied without possible way back.
             // user confirmation is required
 			if (argc > 2) {
-				printf("Too many arguments.\n");
+				printf("\n[ERROR] Too many arguments.\n\n");
 				return 1;
 			}
-            printf("Tracker file content will be permanently deleted.\n");
+            printf("\n[INFO] Tracker file content will be permanently deleted.\n");
             if (!userConfirm())  return 1;
 
 			if (!emptyFile(&g_TrackerPath[0])) {
-				printf("Could not reset tracker file.\n");
+				printf("\n[ERROR] Could not reset tracker file.\n\n");
 				return 1;
 			}
-			printf("Tracker was successfully cleaned.");
+			printf("\n[INFO] Tracker was successfully cleaned.\n\n");
 			break;
 
 		case MODE_REMOVE:
-			printf("mode remove\n");
-
 			// istr remove <issueId>
 			// additionnal args will be ignored
 			// parse issue number
 			long issueId1 = atol(argv[2]);
 			if (!issueId1) {
-				printf("Issue Id must be an integer.\n");
+				printf("\n[ERROR] Issue Id must be an integer.\n\n");
 				return 1;
 			}
-
+            
+            if (issueId1 > g_LineCount || issueId1 < 1) {
+				printf("\n[ERROR] Issue #%ld does not exist.\n\n", issueId1);
+				return 1;
+			}
 			// get issues into array
 			// allocate memory for an array of strings to store issues
             char** tempArray1 = createStringArray(g_LineCount, MAX_SIZE_LINE);
             if (!tempArray1) {
-                printf("Could not create array");
+                printf("\n[ERROR] Could not create array.\n\n");
                 return 1;
             }
 
@@ -321,6 +328,5 @@ int main(int argc, char** argv) {
             deleteStringArray(tempArray1, g_LineCount);
 			break;
 	}			
-
     return 0;
 }

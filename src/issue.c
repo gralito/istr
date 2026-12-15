@@ -188,27 +188,43 @@ bool showIssues(char* path, int count, int showMode) {
 	FILE* file = fopen(path, "r");
 	if (!file) return false;
 
-	while (1) {
+    // count displayed issues
+    // if the counter stays at 0, a message is displayed.
+    size_t issueCounter = 0;
+
+    while (1) {
 		char issueLine[MAX_SIZE_LINE];
 		Issue tempIssue = {};
-		
+
 		if (!readOneLine(file, &issueLine[0])) return false;
 		lineToIssue(issueLine, &tempIssue);
 		
         switch (showMode) {
             case SHOW_MODE_DEFAULT:
-                if (tempIssue.status != STATUS_CLOSED)   displayIssue(tempIssue, lineCount);
+                if (tempIssue.status != STATUS_CLOSED) {
+                    displayIssue(tempIssue, lineCount);
+                    issueCounter += 1;
+                }                   
                 break;
             case SHOW_MODE_SCOPED:
-                if (tempIssue.status == STATUS_SCOPED)   displayIssue(tempIssue, lineCount);
+                if (tempIssue.status == STATUS_SCOPED) {
+                    displayIssue(tempIssue, lineCount);
+                    issueCounter += 1;
+                }
                 break;
             case SHOW_MODE_CLOSED:
-                if (tempIssue.status == STATUS_CLOSED)    displayIssue(tempIssue, lineCount);
+                if (tempIssue.status == STATUS_CLOSED) {
+                    displayIssue(tempIssue, lineCount);
+                    issueCounter += 1;
+                }
                 break;
             default: break;
         }
         lineCount++;
-		if (lineCount == count + 1) break;
+		if (lineCount == count + 1) {
+            if (issueCounter == 0) printf("[INFO] no issue to show\n");
+            break;
+        }
 	}
 	return true;
 }
