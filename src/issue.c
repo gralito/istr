@@ -193,6 +193,7 @@ bool showIssues(char* path, int count, int showMode) {
     // if the counter stays at 0, a message is displayed.
     size_t issueCounter = 0;
 
+    printf("\n");
     while (1) {
 		char issueLine[MAX_SIZE_LINE];
 		Issue tempIssue = {};
@@ -227,6 +228,7 @@ bool showIssues(char* path, int count, int showMode) {
             break;
         }
 	}
+    printf("\n");
 	return true;
 }
 
