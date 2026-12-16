@@ -267,7 +267,7 @@ int main(int argc, char** argv) {
 			}
             break;
 
-		case MODE_CLEAN:
+		case MODE_CLEAR:
 			// clean the issue tracker
 			// file is emptied without possible way back.
             // user confirmation is required
@@ -326,6 +326,7 @@ int main(int argc, char** argv) {
 
 			// deallocate memory
             deleteStringArray(tempArray1, g_LineCount);
+            printf("\n[INFO] Issue successfully removed.\n\n");
 			break;
 	}			
     return 0;

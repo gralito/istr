@@ -177,6 +177,7 @@ void displayIssue(Issue issue, int line) {
     free(state);
 }
 
+// TODO: move this function into file.c
 bool readOneLine(FILE* file, char* buffer) {
 	
 	if (fgets(buffer, MAX_SIZE_LINE * sizeof(*buffer), file))    return true;

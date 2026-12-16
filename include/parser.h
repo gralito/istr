@@ -11,8 +11,9 @@
 	#define MODE_SCOPE  	6
     #define MODE_UNSCOPE    7
 	#define MODE_MANAGE		8
-	#define MODE_CLEAN      9
+	#define MODE_CLEAR      9
     #define MODE_REMOVE     10
+    // TODO: add MODE_DROP
 
     #define SHOW_MODE_ERROR     -1
     #define SHOW_MODE_DEFAULT   0
