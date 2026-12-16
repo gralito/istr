@@ -25,3 +25,4 @@
 #define STATUS_CLOSED		0
 #define STATUS_OPEN			1
 #define STATUS_SCOPED       2
+// TODO: add STATUS_DROPED
