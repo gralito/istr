@@ -92,6 +92,7 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 			}
 			break;
 
+        // managing the tag and the content work the same
 		case FLAG_TAG:
 		case FLAG_CONTENT:
 			rewind(file);
@@ -111,19 +112,17 @@ bool manageIssue(char* path, int nbLines, int flag, char* value, int index) {
 
 			rewind(file);
 			
-            
-
 			for (int i = 0; i < nbLines; i++) {
 				readOneLine(file, issuesArray[i]);
 
 				if (i == index - 1) {
 					Issue issue = {0};
 					lineToIssue(issuesArray[i], &issue);
-					if (flag == FLAG_TAG) {
-						strcpy(issue.tag, value);
+					if          (flag == FLAG_TAG)      strcpy(issue.tag, value);
+					else if     (flag == FLAG_CONTENT) {
+                        strcpy(issue.content, value);
+                        strcat(issue.content, "\n");
                     }
-					else if (flag == FLAG_CONTENT)
-						strcpy(issue.content, value);
 					if (!issueToLine(issue, issuesArray[i], MAX_SIZE_LINE)) return false;
 				}
 			}
@@ -193,10 +192,14 @@ bool showIssues(char* path, int count, int showMode) {
     // if the counter stays at 0, a message is displayed.
     size_t issueCounter = 0;
 
-    printf("\n");
     while (1) {
 		char issueLine[MAX_SIZE_LINE];
 		Issue tempIssue = {};
+
+        if (count == 0) {
+            printf("[INFO] No issue to show\n\n");
+            return true;
+        }
 
 		if (!readOneLine(file, &issueLine[0])) return false;
 		lineToIssue(issueLine, &tempIssue);
