@@ -2,7 +2,7 @@
 
 Manage issues in the terminal.
 
-## Install / Uninstall
+## Install
 
 download the repository using  
 ```sh  
