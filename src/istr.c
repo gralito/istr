@@ -67,6 +67,7 @@ int main(int argc, char** argv) {
                 printf("\n[ERROR] \"istr show %s\" is not a valid command\n\n", argv[2]);
                 return 1;
             }
+            printf("\n");
 			if (!showIssues(g_TrackerPath, g_LineCount, mode)) {
                 printf("\n[ERROR] Could not display issues.\n\n");
                 return 1;
@@ -154,7 +155,7 @@ int main(int argc, char** argv) {
             printf("[INFO] Feel free to adjust them using \'istr manage <issueId> -<flag> <newValue>\n\n");
 			g_LineCount += 1;
 			showIssues(&g_TrackerPath[0], g_LineCount, SHOW_MODE_DEFAULT);
-			
+            
             free(content);
             break;
 
@@ -176,6 +177,7 @@ int main(int argc, char** argv) {
 			}
 
 			printf("\n[INFO] Issue #%ld closed.\n\n", issueNumber);
+			showIssues(&g_TrackerPath[0], g_LineCount, SHOW_MODE_CLOSED);
 			break;
 
         case MODE_SCOPE:
@@ -198,6 +200,7 @@ int main(int argc, char** argv) {
                 return 1;
             }
             printf("\n[INFO] Issue #%ld scoped.\n\n", scopedIssue);
+			showIssues(&g_TrackerPath[0], g_LineCount, SHOW_MODE_SCOPED);
             break;
 
         case MODE_UNSCOPE:
@@ -220,6 +223,7 @@ int main(int argc, char** argv) {
                 return 1;
             }
             printf("\n[INFO] Issue #%ld unscoped\n\n", unscopedIssue);
+			showIssues(&g_TrackerPath[0], g_LineCount, SHOW_MODE_DEFAULT);
             break;
 
 		case MODE_MANAGE:
@@ -265,6 +269,9 @@ int main(int argc, char** argv) {
 				printf("\n[ERROR] Could not manage issue.\n\n");
 				return 1;
 			}
+            printf("\n[INFO] Issue #%ld successfully modified.\n\n", issueId);
+			showIssues(&g_TrackerPath[0], g_LineCount, SHOW_MODE_DEFAULT);
+
             break;
 
 		case MODE_CLEAR:
@@ -328,6 +335,33 @@ int main(int argc, char** argv) {
             deleteStringArray(tempArray1, g_LineCount);
             printf("\n[INFO] Issue successfully removed.\n\n");
 			break;
+
+        case MODE_HELP:
+            // show help page
+            printf("\n----- HELP PAGE -----\n");
+            printf("\n");
+            printf("USAGE :\n");
+            printf("\tistr track\t\t\t=> initialize a tracker\n");
+            printf("\tistr untrack\t\t\t=> remove a tracker\n");
+            printf("\n");
+            printf("\tistr show\t\t\t=> display open and scoped issues\n");
+            printf("\tistr show scoped\t\t=> display scoped issues\n");
+            printf("\tistr show closed\t\t=> display closed issues\n");
+            printf("\n");
+            printf("\tistr add \"<ISSUE>\"\t\t=> create an issue\n");
+            printf("\tistr clear\t\t\t=> remove all issues\n");
+            printf("\tistr remove <ID>\t\t=> remove an issue\n");
+            printf("\n");
+            printf("\tistr scope <ID>\t\t\t=> set status to SCOPED\n");
+            printf("\tistr unscope <ID>\t\t=> set status back to OPEN\n");
+            printf("\tistr close <ID>\t\t\t=> set status to CLOSED\n");
+            printf("\n");
+            printf("\tistr manage <ID> <FLAG> <VALUE>\t=> modify an issue\n");
+            printf("\tFLAGS\t-p manage priority\n");
+            printf("\t\t-t manage tag\n");
+            printf("\t\t-c manage content\n");
+            printf("\n");
+            break;
 	}			
     return 0;
 }

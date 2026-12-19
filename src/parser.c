@@ -24,6 +24,7 @@ int parseMode(char* userInput) {
 	else if (!strcmp(userInput, "clear"))	    return MODE_CLEAR;		// remove all issues from current tracker
 	else if (!strcmp(userInput, "manage")) 	    return MODE_MANAGE;		// modify an issue
 	else if (!strcmp(userInput, "remove")) 	    return MODE_REMOVE;		// remove an issue
+	else if (!strcmp(userInput, "help")) 	    return MODE_HELP;		// remove an issue
     // TODO: add MODE_DROP
 	else									    return MODE_ERROR;		// no relevant mode was parsed
 }

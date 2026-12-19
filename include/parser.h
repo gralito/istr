@@ -13,6 +13,7 @@
 	#define MODE_MANAGE		8
 	#define MODE_CLEAR      9
     #define MODE_REMOVE     10
+    #define MODE_HELP       11
     // TODO: add MODE_DROP
 
     #define SHOW_MODE_ERROR     -1
