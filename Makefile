@@ -12,7 +12,8 @@ TARGET = $(BIN_DIR)/$(TARGET_FILE)
 
 # Compiler and flags
 CC ?= gcc
-CFLAGS = -Wall -Wextra -std=c23
+# CFLAGS = -Wall -Wextra -std=c23
+CFLAGS = -Wall -Wextra
 INC_FLAGS := $(addprefix -I,$(INCLUDE_DIR))
 CPPFLAGS := $(INC_FLAGS) -MMD -MP
 
